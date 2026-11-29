@@ -1,10 +1,9 @@
-from pathlib import Path
-
 from stable_baselines3 import PPO
 from stable_baselines3.common.env_checker import check_env
 from stable_baselines3.common.monitor import Monitor
 from stable_baselines3.common.utils import set_random_seed
 
+from backend.ml.config import PPO_MODEL_PATH
 from backend.ml.environment.market_portfolio_env import MarketPortfolioEnv
 
 
@@ -19,11 +18,6 @@ END_DATE = "2020-12-31"
 
 TOTAL_TIMESTEPS = 100_000
 
-MODEL_DIR = Path("models")
-# Keep this path in sync with backend/app/routes/portfolio.py.
-# The API loads this checkpoint when generating production allocations.
-MODEL_PATH = MODEL_DIR / "ppo_market_baseline"
-
 LEARNING_RATE = 0.0003
 N_STEPS = 128
 BATCH_SIZE = 64
@@ -37,7 +31,7 @@ def main():
     # Reproducibility
     set_random_seed(SEED)
 
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    PPO_MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     # Create market-only training environment
     base_env = MarketPortfolioEnv(
@@ -81,14 +75,14 @@ def main():
         progress_bar=True
     )
 
-    # Save to the exact checkpoint path used by the API.
-    model.save(str(MODEL_PATH))
+    # Save to the canonical path also used by the production API.
+    model.save(str(PPO_MODEL_PATH))
 
     print("\nTraining complete.")
-    print("Model saved to:", MODEL_PATH)
+    print("Model saved to:", PPO_MODEL_PATH)
 
     # Verify that the saved checkpoint can be loaded.
-    loaded_model = PPO.load(str(MODEL_PATH))
+    loaded_model = PPO.load(str(PPO_MODEL_PATH))
 
     print("\nModel verification successful.")
     print(

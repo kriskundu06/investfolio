@@ -1,8 +1,67 @@
 from pathlib import Path
 
 
-# Resolve paths from the repository root rather than the process working
-# directory, so local runs and deployed API processes use the same location.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+MODEL_DIR = PROJECT_ROOT / "models"
 
-PPO_MODEL_PATH = PROJECT_ROOT / "models" / "ppo_market_baseline"
+# Production inference remains pinned to the existing baseline until a
+# research candidate has been evaluated and explicitly promoted.
+PPO_MODEL_PATH = MODEL_DIR / "ppo_market_baseline"
+
+PPO_EXPERIMENTS = {
+    "v1": {
+        "name": "Market PPO v1 (baseline)",
+        "model_path": MODEL_DIR / "ppo_market_baseline",
+        "action_bound": 1.0,
+        "turnover_penalty": 0.0,
+        "downside_penalty": 0.0,
+        "downside_target_annual": 0.15,
+    },
+    "v2": {
+        "name": "Market PPO v2 (wider action range)",
+        "model_path": MODEL_DIR / "ppo_market_v2_wide_actions",
+        "action_bound": 2.0,
+        "turnover_penalty": 0.0,
+        "downside_penalty": 0.0,
+        "downside_target_annual": 0.15,
+    },
+    "v3": {
+        "name": "Market PPO v3 (turnover-aware)",
+        "model_path": MODEL_DIR / "ppo_market_v3_turnover",
+        "action_bound": 2.0,
+        "turnover_penalty": 0.002,
+        "downside_penalty": 0.0,
+        "downside_target_annual": 0.15,
+    },
+    "v4": {
+        "name": "Market PPO v4 (downside-risk-aware)",
+        "model_path": MODEL_DIR / "ppo_market_v4_downside",
+        "action_bound": 2.0,
+        "turnover_penalty": 0.0,
+        "downside_penalty": 0.01,
+        "downside_target_annual": 0.15,
+    },
+    "v5": {
+        "name": "Market PPO v5 (combined)",
+        "model_path": MODEL_DIR / "ppo_market_v5_combined",
+        "action_bound": 2.0,
+        "turnover_penalty": 0.002,
+        "downside_penalty": 0.01,
+        "downside_target_annual": 0.15,
+    },
+}
+
+TRAINING = {
+    "seed": 42,
+    "start_date": "2008-01-01",
+    "end_date": "2020-12-31",
+    "total_timesteps": 100_000,
+    "learning_rate": 0.0003,
+    "n_steps": 128,
+    "batch_size": 64,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "ent_coef": 0.01,
+    "transaction_cost": 0.001,
+}

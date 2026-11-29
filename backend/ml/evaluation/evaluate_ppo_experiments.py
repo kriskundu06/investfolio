@@ -30,7 +30,8 @@ def metrics(returns, dates):
         raise ValueError("Returns contain a non-positive growth factor.")
 
     cumulative = np.cumprod(1.0 + returns)
-    years = (dates[-1] - dates[0]).days / 365.25
+    # Each row is one monthly return; use the actual number of return periods.
+    years = len(returns) / 12.0
     total_return = float(cumulative[-1] - 1.0)
     cagr = float(cumulative[-1] ** (1.0 / years) - 1.0)
     monthly_std = float(np.std(returns, ddof=1))
@@ -158,10 +159,12 @@ def main():
         end_date=TEST_END,
         transaction_cost=TRAINING["transaction_cost"],
     )
-    test_data = data_env.data.loc[
-        (data_env.data.index >= TEST_START) & (data_env.data.index <= TEST_END)
-    ].copy()
-    data_env.close()
+    try:
+        test_data = data_env.data.loc[
+            (data_env.data.index >= TEST_START) & (data_env.data.index <= TEST_END)
+        ].copy()
+    finally:
+        data_env.close()
 
     expected = pd.period_range("2023-01", "2025-12", freq="M")
     if not test_data.index.to_period("M").equals(expected):

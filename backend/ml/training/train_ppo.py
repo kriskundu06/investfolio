@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 from stable_baselines3 import PPO
@@ -21,7 +20,9 @@ END_DATE = "2020-12-31"
 TOTAL_TIMESTEPS = 100_000
 
 MODEL_DIR = Path("models")
-MODEL_PATH = MODEL_DIR / "ppo_market_only_v1"
+# Keep this path in sync with backend/app/routes/portfolio.py.
+# The API loads this checkpoint when generating production allocations.
+MODEL_PATH = MODEL_DIR / "ppo_market_baseline"
 
 LEARNING_RATE = 0.0003
 N_STEPS = 128
@@ -33,16 +34,12 @@ ENT_COEF = 0.01
 
 
 def main():
-
     # Reproducibility
     set_random_seed(SEED)
 
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-    # --------------------------------------------------
     # Create market-only training environment
-    # --------------------------------------------------
-
     base_env = MarketPortfolioEnv(
         start_date=START_DATE,
         end_date=END_DATE,
@@ -50,21 +47,15 @@ def main():
     )
 
     print("Checking market-only environment...")
-
     check_env(base_env, warn=True)
 
     print("Environment validation passed.")
-
     print("Observation space:", base_env.observation_space)
     print("Action space:", base_env.action_space)
 
-    # Monitor records episode information
     train_env = Monitor(base_env)
 
-    # --------------------------------------------------
     # Initialize PPO
-    # --------------------------------------------------
-
     model = PPO(
         policy="MlpPolicy",
         env=train_env,
@@ -80,10 +71,7 @@ def main():
         tensorboard_log="./ppo_market_tensorboard/"
     )
 
-    # --------------------------------------------------
     # Train
-    # --------------------------------------------------
-
     print("\nStarting market-only PPO training...")
     print("Training period:", START_DATE, "to", END_DATE)
     print("Total timesteps:", TOTAL_TIMESTEPS)
@@ -93,19 +81,13 @@ def main():
         progress_bar=True
     )
 
-    # --------------------------------------------------
-    # Save model
-    # --------------------------------------------------
-
+    # Save to the exact checkpoint path used by the API.
     model.save(str(MODEL_PATH))
 
     print("\nTraining complete.")
     print("Model saved to:", MODEL_PATH)
 
-    # --------------------------------------------------
-    # Verify saved model
-    # --------------------------------------------------
-
+    # Verify that the saved checkpoint can be loaded.
     loaded_model = PPO.load(str(MODEL_PATH))
 
     print("\nModel verification successful.")

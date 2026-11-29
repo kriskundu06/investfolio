@@ -1,4 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) ??
+  "http://127.0.0.1:8000";
 
 export interface Portfolio {
   SP500: number;
@@ -16,10 +18,13 @@ export interface Performance {
 }
 
 export interface Metrics {
+  total_return?: number;
   cagr: number;
+  volatility?: number;
   sharpe: number;
   sortino: number;
   max_drawdown: number;
+  calmar?: number;
 }
 
 export interface ModelResult {
@@ -31,47 +36,102 @@ export interface ModelResult {
   sortino: number;
   max_drawdown: number;
   calmar: number;
-  average_turnover: number;
 }
 
-export async function getPortfolio(): Promise<Portfolio> {
-  const response = await fetch(`${API_URL}/portfolio`);
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch portfolio");
-  }
-
-  return response.json();
+export interface CustomBacktestRequest {
+  weights: Portfolio;
+  initial_capital: number;
 }
 
-export async function getPerformance(): Promise<Performance> {
-  const response = await fetch(`${API_URL}/performance`);
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch performance");
-  }
-
-  return response.json();
+export interface CustomBacktestMetrics {
+  total_return: number;
+  cagr: number;
+  volatility: number;
+  sharpe: number;
+  sortino: number;
+  max_drawdown: number;
+  calmar: number;
 }
 
-export async function getMetrics(): Promise<Metrics> {
-  const response = await fetch(`${API_URL}/metrics`);
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch metrics");
-  }
-
-  return response.json();
+export interface CustomBacktestResponse {
+  period: {
+    start: string;
+    end: string;
+    months: number;
+  };
+  initial_capital: number;
+  final_value: number;
+  profit_loss: number;
+  initial_transaction_cost: number;
+  initial_turnover: number;
+  initial_weights: Portfolio;
+  ending_weights: Portfolio;
+  metrics: CustomBacktestMetrics;
+  asset_contributions: Record<
+    keyof Portfolio,
+    {
+      amount: number;
+      percentage_of_profit: number;
+    }
+  >;
+  dates: string[];
+  portfolio_values: number[];
+  monthly_returns: number[];
+  drawdown: number[];
+  methodology: {
+    type: string;
+    transaction_cost_rate: number;
+    rebalancing: boolean;
+    note: string;
+  };
 }
 
-export async function getComparison(): Promise<ModelResult[]> {
-  const response = await fetch(`${API_URL}/comparison`);
+async function getJSON<T>(path: string): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`);
 
   if (!response.ok) {
-    throw new Error("Failed to fetch model comparison");
+    const errorData = await response.json().catch(() => null);
+    throw new Error(
+      errorData?.detail || `Request failed (${response.status})`,
+    );
   }
 
-  const data = await response.json();
+  return response.json() as Promise<T>;
+}
 
-  return data.models;
+export function getPortfolio(): Promise<Portfolio> {
+  return getJSON<Portfolio>("/portfolio");
+}
+
+export function getPerformance(): Promise<Performance> {
+  return getJSON<Performance>("/performance");
+}
+
+export function getMetrics(): Promise<Metrics> {
+  return getJSON<Metrics>("/metrics");
+}
+
+export function getComparison(): Promise<ModelResult[]> {
+  return getJSON<ModelResult[]>("/comparison");
+}
+
+export async function backtestCustomPortfolio(
+  request: CustomBacktestRequest,
+): Promise<CustomBacktestResponse> {
+  const response = await fetch(`${API_URL}/portfolio/backtest`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(request),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+    throw new Error(
+      errorData?.detail || "Failed to backtest custom portfolio",
+    );
+  }
+
+  return response.json() as Promise<CustomBacktestResponse>;
 }

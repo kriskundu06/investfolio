@@ -4,27 +4,57 @@ import {
   getPortfolio,
   getPerformance,
   getMetrics,
+  backtestCustomPortfolio,
   type Portfolio,
   type Performance,
   type Metrics,
+  type CustomBacktestResponse,
 } from "./services/api";
 
 import PerformanceChart from "./components/PerformanceChart";
 import AllocationChart from "./components/AllocationChart";
 import ModelComparison from "./components/ModelComparison";
 import PerformanceAnalysis from "./components/PerformanceAnalysis";
+import InvestmentPlanner from "./components/InvestmentPlanner";
 
-type Page = "dashboard" | "performance" | "comparison" | "about";
+type Page = "dashboard" | "investment" | "performance" | "comparison" | "about";
 
 function App() {
-  const [page, setPage] = useState<Page>("dashboard");
+  const [page, setPage] = useState<Page>("investment");
 
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [performance, setPerformance] = useState<Performance | null>(null);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
+  const [selectedBacktest, setSelectedBacktest] = useState<CustomBacktestResponse | null>(null);
+
+  const [selectedPortfolioType, setSelectedPortfolioType] = useState<"ppo" | "custom">("ppo");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+
+  const handleSavePortfolio = async (
+    weights: Portfolio,
+    initialCapital: number,
+    mode: "ppo" | "custom",
+  ) => {
+    try {
+      const result = await backtestCustomPortfolio({
+        weights,
+        initial_capital: initialCapital,
+      });
+
+      setSelectedBacktest(result);
+      setSelectedPortfolioType(mode);
+      setPage("dashboard");
+    } catch (err) {
+      console.error("Portfolio backtest error:", err);
+      window.alert(
+        err instanceof Error
+          ? err.message
+          : "Unable to backtest this portfolio. Please try again.",
+      );
+    }
+  };
 
   const loadData = async () => {
     try {
@@ -55,7 +85,7 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f6f7f9] text-[#172033] flex items-center justify-center">
+      <div className="min-h-screen bg-[#0b1120] text-slate-100 flex items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-4 h-6 w-6 animate-spin rounded-full border-2 border-slate-200 border-t-slate-700" />
 
@@ -73,7 +103,7 @@ function App() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#f6f7f9] text-[#172033] flex items-center justify-center px-6">
+      <div className="min-h-screen bg-[#0b1120] text-slate-100 flex items-center justify-center px-6">
         <div className="w-full max-w-md border border-slate-200 bg-white p-8 text-center shadow-sm">
           <p className="text-sm font-semibold text-red-600">
             Connection error
@@ -100,7 +130,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] text-[#172033]">
+    <div className="min-h-screen bg-[#0b1120] text-slate-100">
 
       {/* Header */}
       <header className="border-b border-slate-200 bg-white">
@@ -108,11 +138,11 @@ function App() {
 
           <div>
             <h1 className="text-lg font-semibold tracking-tight">
-              RL-based Portfolio Manager
+              InvestFolio
             </h1>
 
             <p className="mt-0.5 text-xs text-slate-500">
-              Reinforcement learning for multi-asset allocation
+              Intelligent portfolio planning with reinforcement learning
             </p>
           </div>
 
@@ -143,6 +173,12 @@ function App() {
             <nav className="space-y-0.5">
 
               <NavButton
+                label="Investment Planner"
+                active={page === "investment"}
+                onClick={() => setPage("investment")}
+              />
+
+              <NavButton
                 label="Dashboard"
                 active={page === "dashboard"}
                 onClick={() => setPage("dashboard")}
@@ -155,7 +191,7 @@ function App() {
               />
 
               <NavButton
-                label="Model Comparison"
+                label="Research & Experiments"
                 active={page === "comparison"}
                 onClick={() => setPage("comparison")}
               />
@@ -196,6 +232,15 @@ function App() {
               portfolio={portfolio}
               performance={performance}
               metrics={metrics}
+              selectedBacktest={selectedBacktest}
+              selectedPortfolioType={selectedPortfolioType}
+            />
+          )}
+
+          {page === "investment" && portfolio && (
+            <InvestmentPlanner
+              portfolio={portfolio}
+              onSavePortfolio={handleSavePortfolio}
             />
           )}
 
@@ -233,8 +278,8 @@ function NavButton({
       onClick={onClick}
       className={`w-full border-l-2 px-3 py-2 text-left text-sm transition ${
         active
-          ? "border-slate-800 bg-slate-50 font-medium text-slate-900"
-          : "border-transparent text-slate-500 hover:bg-slate-50 hover:text-slate-800"
+          ? "border-indigo-400 bg-slate-800 font-medium text-white"
+          : "border-transparent text-slate-400 hover:bg-slate-800 hover:text-slate-100"
       }`}
     >
       {label}
@@ -248,106 +293,214 @@ function Dashboard({
   portfolio,
   performance,
   metrics,
+  selectedBacktest,
+  selectedPortfolioType,
 }: {
   portfolio: Portfolio | null;
   performance: Performance | null;
   metrics: Metrics | null;
+  selectedBacktest: CustomBacktestResponse | null;
+  selectedPortfolioType: "ppo" | "custom";
 }) {
+  const activePortfolio = selectedBacktest?.initial_weights ?? portfolio;
+  const activeMetrics = selectedBacktest?.metrics ?? metrics;
+  const activeDates = selectedBacktest?.dates ?? performance?.dates;
+  const activeValues =
+    selectedBacktest?.portfolio_values ?? performance?.portfolio_value;
+
+  const isBacktestActive = selectedBacktest !== null;
+
   return (
     <div className="mx-auto flex min-h-[calc(100vh-68px)] max-w-7xl flex-col">
-
       <PageHeading
-        eyebrow="Overview"
-        title="Portfolio overview"
-        description="Current allocation and out-of-sample performance of the PPO strategy."
+        eyebrow={isBacktestActive ? "Selected portfolio" : "Overview"}
+        title={
+          isBacktestActive
+            ? selectedPortfolioType === "custom"
+              ? "Your custom portfolio"
+              : "PPO recommended portfolio"
+            : "Portfolio overview"
+        }
+        description={
+          isBacktestActive
+            ? `Historical backtest from ${selectedBacktest.period.start} to ${selectedBacktest.period.end}. This dashboard reflects the portfolio you saved in the Investment Planner.`
+            : "Current allocation and out-of-sample performance of the PPO strategy."
+        }
       />
 
-      {metrics && (
-        <section className="mb-10 grid grid-cols-2 border-y border-slate-200 bg-white lg:grid-cols-4">
+      {isBacktestActive && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-indigo-400/20 bg-indigo-500/5 px-4 py-3">
+          <div>
+            <p className="text-sm font-medium text-slate-100">
+              {selectedPortfolioType === "custom"
+                ? "Custom allocation backtest"
+                : "PPO allocation backtest"}
+            </p>
+            <p className="mt-1 text-xs text-slate-400">
+              Initial capital: ₹
+              {selectedBacktest.initial_capital.toLocaleString("en-IN")}
+              {" · "}Buy-and-hold · No periodic rebalancing
+            </p>
+          </div>
+          <button
+            onClick={() => window.print()}
+            className="border border-slate-700 px-3 py-2 text-xs text-slate-300 transition hover:bg-slate-800"
+          >
+            Print dashboard
+          </button>
+        </div>
+      )}
 
+      {activeMetrics && (
+        <section className="mb-10 grid grid-cols-2 border-y border-slate-200 bg-white lg:grid-cols-4">
+          <MetricBlock
+            label={isBacktestActive ? "Total return" : "CAGR"}
+            value={`${(
+              (isBacktestActive
+                ? selectedBacktest.metrics.total_return
+                : activeMetrics.cagr) * 100
+            ).toFixed(2)}%`}
+          />
           <MetricBlock
             label="CAGR"
-            value={`${(metrics.cagr * 100).toFixed(2)}%`}
+            value={`${(activeMetrics.cagr * 100).toFixed(2)}%`}
           />
-
           <MetricBlock
             label="Sharpe ratio"
-            value={metrics.sharpe.toFixed(2)}
+            value={activeMetrics.sharpe.toFixed(2)}
           />
-
-          <MetricBlock
-            label="Sortino ratio"
-            value={metrics.sortino.toFixed(2)}
-          />
-
           <MetricBlock
             label="Maximum drawdown"
-            value={`${(metrics.max_drawdown * 100).toFixed(2)}%`}
+            value={`${(activeMetrics.max_drawdown * 100).toFixed(2)}%`}
           />
-
         </section>
       )}
 
-      {portfolio && (
-        <section className="mb-10">
-
-          <SectionTitle
-            title="Current allocation"
-            description="Portfolio weights generated by PPO."
-          />
-
-          <div className="border-y border-slate-200 bg-white">
-            <AllocationRow
-              name="S&P 500"
-              value={portfolio.SP500}
-            />
-
-            <AllocationRow
-              name="NASDAQ"
-              value={portfolio.NASDAQ}
-            />
-
-            <AllocationRow
-              name="Gold"
-              value={portfolio.GOLD}
-            />
-
-            <AllocationRow
-              name="Oil"
-              value={portfolio.OIL}
-            />
-
-            <AllocationRow
-              name="NIFTY"
-              value={portfolio.NIFTY}
-            />
+      {isBacktestActive && (
+        <section className="mb-10 grid grid-cols-2 gap-px border border-slate-800 bg-slate-800 sm:grid-cols-4">
+          <div className="bg-[#111827] p-4">
+            <p className="text-xs text-slate-400">Initial capital</p>
+            <p className="mt-2 text-lg font-semibold text-slate-100">
+              ₹{selectedBacktest.initial_capital.toLocaleString("en-IN")}
+            </p>
           </div>
-
+          <div className="bg-[#111827] p-4">
+            <p className="text-xs text-slate-400">Final value</p>
+            <p className="mt-2 text-lg font-semibold text-slate-100">
+              ₹{selectedBacktest.final_value.toLocaleString("en-IN", {
+                maximumFractionDigits: 0,
+              })}
+            </p>
+          </div>
+          <div className="bg-[#111827] p-4">
+            <p className="text-xs text-slate-400">Profit / loss</p>
+            <p className={`mt-2 text-lg font-semibold ${
+              selectedBacktest.profit_loss >= 0
+                ? "text-emerald-400"
+                : "text-red-400"
+            }`}>
+              {selectedBacktest.profit_loss >= 0 ? "+" : "−"}₹
+              {Math.abs(selectedBacktest.profit_loss).toLocaleString("en-IN", {
+                maximumFractionDigits: 0,
+              })}
+            </p>
+          </div>
+          <div className="bg-[#111827] p-4">
+            <p className="text-xs text-slate-400">Sortino ratio</p>
+            <p className="mt-2 text-lg font-semibold text-slate-100">
+              {selectedBacktest.metrics.sortino.toFixed(2)}
+            </p>
+          </div>
         </section>
       )}
 
-      {portfolio && performance && (
+      {activePortfolio && (
+        <section className="mb-10">
+          <SectionTitle
+            title="Portfolio allocation"
+            description={
+              isBacktestActive
+                ? "Initial weights used for this historical backtest."
+                : "Portfolio weights generated by PPO."
+            }
+          />
+          <div className="border-y border-slate-200 bg-white">
+            <AllocationRow name="S&P 500" value={activePortfolio.SP500} />
+            <AllocationRow name="NASDAQ" value={activePortfolio.NASDAQ} />
+            <AllocationRow name="Gold" value={activePortfolio.GOLD} />
+            <AllocationRow name="Oil" value={activePortfolio.OIL} />
+            <AllocationRow name="NIFTY" value={activePortfolio.NIFTY} />
+          </div>
+        </section>
+      )}
+
+      {activePortfolio && activeDates && activeValues && (
         <section className="grid grid-cols-1 items-start gap-8 xl:grid-cols-[1fr_1.25fr]">
-
           <AllocationChart
-            SP500={portfolio.SP500}
-            NASDAQ={portfolio.NASDAQ}
-            GOLD={portfolio.GOLD}
-            OIL={portfolio.OIL}
-            NIFTY={portfolio.NIFTY}
+            SP500={activePortfolio.SP500}
+            NASDAQ={activePortfolio.NASDAQ}
+            GOLD={activePortfolio.GOLD}
+            OIL={activePortfolio.OIL}
+            NIFTY={activePortfolio.NIFTY}
           />
-
-          <PerformanceChart
-            dates={performance.dates}
-            values={performance.portfolio_value}
-          />
-
+          <PerformanceChart dates={activeDates} values={activeValues} />
         </section>
       )}
-       <footer className="mt-auto pt-8 text-right text-xs text-slate-400">
+
+      {isBacktestActive && (
+        <section className="mt-10">
+          <SectionTitle
+            title="Asset contributions"
+            description="Historical contribution of each asset to the portfolio's profit or loss."
+          />
+          <div className="border-y border-slate-200 bg-white">
+            {(["SP500", "NASDAQ", "GOLD", "OIL", "NIFTY"] as const).map(
+              (asset) => {
+                const item = selectedBacktest.asset_contributions[asset];
+                const labels: Record<typeof asset, string> = {
+                  SP500: "S&P 500",
+                  NASDAQ: "NASDAQ",
+                  GOLD: "Gold",
+                  OIL: "Oil",
+                  NIFTY: "NIFTY",
+                };
+
+                return (
+                  <div
+                    key={asset}
+                    className="flex items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 last:border-b-0"
+                  >
+                    <span className="text-sm font-medium text-slate-700">
+                      {labels[asset]}
+                    </span>
+                    <div className="text-right">
+                      <p className="text-sm font-medium tabular-nums text-slate-900">
+                        {item.amount < 0 ? "−" : "+"}₹
+                        {Math.abs(item.amount).toLocaleString("en-IN", {
+                          maximumFractionDigits: 0,
+                        })}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {item.percentage_of_profit.toFixed(1)}% of net P/L
+                      </p>
+                    </div>
+                  </div>
+                );
+              },
+            )}
+          </div>
+        </section>
+      )}
+
+      <p className="mt-8 text-xs leading-5 text-slate-500">
+        Historical backtest results are not forecasts or guarantees of future
+        performance. This project is for research and educational purposes,
+        not financial advice.
+      </p>
+
+      <footer className="mt-auto pt-8 text-right text-xs text-slate-400">
         Made with <span className="text-red-500">♥</span> by Krishanu Kundu
       </footer>
-
     </div>
   );
 }
@@ -387,8 +540,8 @@ function ComparisonPage() {
 
       <PageHeading
         eyebrow="Research"
-        title="Model comparison"
-        description="Comparison of market-feature strategy and sentiment-enhanced PPO strategies on the same test period."
+        title="Research & experiments"
+        description="Historical comparison of the production market-only PPO against experimental sentiment-enhanced PPO variants. Experimental models are displayed for research and are not used for portfolio recommendations."
       />
 
       <ModelComparison />
@@ -492,7 +645,7 @@ function AboutPage() {
         </section>
 
         <section>
-          <SectionTitle title="Sentiment experiment" />
+          <SectionTitle title="Experimental sentiment models" description="These historical experiments are retained for transparency and research. The market-only PPO remains the sole recommendation engine." />
 
           <p className="max-w-3xl text-[15px] leading-7 text-slate-600">
             Financial news sentiment was incorporated into two experimental
@@ -502,6 +655,12 @@ function AboutPage() {
           </p>
 
           <div className="mt-5 border-y border-slate-200 bg-white">
+            <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50 px-5 py-3 text-xs font-medium text-slate-500">
+              <span>Model</span>
+              <span className="text-right">CAGR</span>
+              <span className="text-right">Sharpe</span>
+              <span className="text-right">Max drawdown</span>
+            </div>
 
             <ResultRow
               model="Market PPO"

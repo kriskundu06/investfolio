@@ -1,8 +1,9 @@
-@"
 # Python
 .venv/
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.mypy_cache/
 
 # Environment
 .env
@@ -17,17 +18,26 @@ frontend/dist/
 .vscode/
 .idea/
 
-# Python cache
-.pytest_cache/
-.mypy_cache/
-
 # OS
 .DS_Store
 Thumbs.db
-"@ | Set-Content .gitignore
 
-# Raw research datasets
-backend/ml/data/data/raw/news/
+# Model checkpoints and training logs
+models/*.zip
+ppo_market_tensorboard/
+
+# Generated evaluation results
+data/processed/market_ppo_v1_test.csv
+data/processed/market_ppo_v1_comparison.csv
+data/processed/equal_weight_test.csv
+data/processed/buy_hold_test.csv
 
 # Temporary files
+1.py
+check_returns.py
 **/tempCodeRunnerFile.py
+
+# Python cache
+**/__pycache__/
+backend/ml/data/data/raw/news/
+backend/ml/data/data/raw/news/

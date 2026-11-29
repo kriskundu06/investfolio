@@ -11,7 +11,7 @@ PPO_MODEL_PATH = MODEL_DIR / "ppo_market_baseline"
 PPO_EXPERIMENTS = {
     "v1": {
         "name": "Market PPO v1 (baseline)",
-        "model_path": MODEL_DIR / "ppo_market_baseline",
+        "model_path": MODEL_DIR / "ppo_market_v1_reference",
         "action_bound": 1.0,
         "turnover_penalty": 0.0,
         "downside_penalty": 0.0,

@@ -416,6 +416,7 @@ export default function InvestmentPlanner({
           >
             Custom portfolio
           </button>
+          </div>
         </div>
       </div>
 

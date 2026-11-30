@@ -79,8 +79,6 @@ def _run_model_backtest(model_key: str):
         return _summarize_performance(dates, returns, values)
     finally:
         env.close()
-        if normalization_env is not None:
-            normalization_env.close()
 
 
 def _summarize_performance(dates, returns, values):

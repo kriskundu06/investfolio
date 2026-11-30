@@ -25,6 +25,9 @@ export interface Performance {
   portfolio_value: number[];
   returns: number[];
   drawdown: number[];
+  metrics: Metrics;
+  model: ModelKey;
+  period: { start: string; end: string; months: number };
 }
 
 export interface Metrics {
@@ -123,12 +126,12 @@ export function getPortfolioRecommendation(
   );
 }
 
-export function getPerformance(): Promise<Performance> {
-  return getJSON<Performance>("/performance");
+export function getPerformance(model: ModelKey = "a2c"): Promise<Performance> {
+  return getJSON<Performance>(`/performance?model=${model}`);
 }
 
-export function getMetrics(): Promise<Metrics> {
-  return getJSON<Metrics>("/metrics");
+export function getMetrics(model: ModelKey = "a2c"): Promise<Metrics> {
+  return getJSON<Metrics>(`/metrics?model=${model}`);
 }
 
 export async function getComparison(): Promise<ModelResult[]> {

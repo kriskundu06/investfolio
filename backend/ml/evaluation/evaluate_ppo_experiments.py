@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -151,6 +152,19 @@ def evaluate_buy_hold(test_data):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Evaluate selected PPO experiments.")
+    parser.add_argument(
+        "--variants",
+        nargs="+",
+        choices=sorted(PPO_EXPERIMENTS.keys()),
+        default=sorted(PPO_EXPERIMENTS.keys()),
+        help="PPO variants to evaluate, e.g. --variants v1 v2",
+    )
+    args = parser.parse_args()
+    selected_experiments = {
+        key: PPO_EXPERIMENTS[key] for key in args.variants
+    }
+
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     # Use one shared 36-month test window for every candidate and benchmark.
@@ -176,7 +190,7 @@ def main():
         "Buy and Hold": evaluate_buy_hold(test_data),
     }
 
-    for key, experiment in PPO_EXPERIMENTS.items():
+    for key, experiment in selected_experiments.items():
         strategies[experiment["name"]] = evaluate_ppo(key, experiment, test_dates)
 
     summary = []

@@ -1,9 +1,10 @@
 from fastapi import APIRouter, HTTPException, Query
 
 from backend.app.services.model_inference import get_portfolio_recommendation
-from backend.ml.environment.market_portfolio_env import ASSETS
 
 router = APIRouter()
+
+SUPPORTED_MODELS = "a2c, ppo, sac, sac_v2"
 
 
 def _recommendation_or_http_error(model: str):
@@ -22,16 +23,16 @@ def _recommendation_or_http_error(model: str):
 
 @router.get("/portfolio")
 def get_portfolio(
-    model: str = Query(default="a2c", pattern="^(ppo|a2c)$")
+    model: str = Query(default="a2c", pattern="^(ppo|a2c|sac|sac_v2)$")
 ):
-    """Return allocation weights; A2C is default, PPO is explicitly selectable."""
+    """Return allocation weights; A2C is default, other models are selectable."""
     result = _recommendation_or_http_error(model)
     return result["weights"]
 
 
 @router.get("/portfolio/recommendation", tags=["Portfolio Recommendation"])
 def portfolio_recommendation(
-    model: str = Query(default="a2c", pattern="^(ppo|a2c)$")
+    model: str = Query(default="a2c", pattern="^(ppo|a2c|sac|sac_v2)$")
 ):
     """Return model metadata and latest-observation allocation recommendation."""
     return _recommendation_or_http_error(model)

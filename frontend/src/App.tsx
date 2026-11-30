@@ -27,7 +27,7 @@ function App() {
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [selectedBacktest, setSelectedBacktest] = useState<CustomBacktestResponse | null>(null);
 
-  const [selectedPortfolioType, setSelectedPortfolioType] = useState<"ppo" | "custom">("ppo");
+  const [selectedPortfolioType, setSelectedPortfolioType] = useState<ModelKey | "custom">("a2c");\n  const [selectedModel, setSelectedModel] = useState<ModelKey>("a2c");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -35,7 +35,7 @@ function App() {
   const handleSavePortfolio = async (
     weights: Portfolio,
     initialCapital: number,
-    mode: "ppo" | "custom",
+    mode: ModelKey | "custom",
   ) => {
     try {
       const result = await backtestCustomPortfolio({
@@ -63,7 +63,7 @@ function App() {
 
       const [portfolioData, performanceData, metricsData] =
         await Promise.all([
-          getPortfolio(),
+          getPortfolio(selectedModel),
           getPerformance(),
           getMetrics(),
         ]);
@@ -300,7 +300,7 @@ function Dashboard({
   performance: Performance | null;
   metrics: Metrics | null;
   selectedBacktest: CustomBacktestResponse | null;
-  selectedPortfolioType: "ppo" | "custom";
+  selectedPortfolioType: ModelKey | "custom";
 }) {
   const activePortfolio = selectedBacktest?.initial_weights ?? portfolio;
   const activeMetrics = selectedBacktest?.metrics ?? metrics;
@@ -318,7 +318,7 @@ function Dashboard({
           isBacktestActive
             ? selectedPortfolioType === "custom"
               ? "Your custom portfolio"
-              : "PPO recommended portfolio"
+              : `${selectedPortfolioType.toUpperCase()} recommended portfolio`
             : "Portfolio overview"
         }
         description={
@@ -334,7 +334,7 @@ function Dashboard({
             <p className="text-sm font-medium text-slate-100">
               {selectedPortfolioType === "custom"
                 ? "Custom allocation backtest"
-                : "PPO allocation backtest"}
+                : `${selectedPortfolioType.toUpperCase()} allocation backtest`}
             </p>
             <p className="mt-1 text-xs text-slate-400">
               Initial capital: ₹
@@ -518,7 +518,7 @@ function PerformancePage({
       <PageHeading
         eyebrow="Analysis"
         title="Performance"
-        description="Detailed evaluation of the PPO portfolio on unseen 2023–2025 test data."
+        description="Historical PPO backtest performance on the 2023–2025 evaluation window."
       />
 
       <PerformanceAnalysis
@@ -541,7 +541,7 @@ function ComparisonPage() {
       <PageHeading
         eyebrow="Research"
         title="Research & experiments"
-        description="Historical comparison of the production market-only PPO against experimental sentiment-enhanced PPO variants. Experimental models are displayed for research and are not used for portfolio recommendations."
+        description="Compare the saved PPO, SAC and A2C experiments against passive benchmarks, with their evaluation limitations clearly identified."
       />
 
       <ModelComparison />
@@ -559,7 +559,7 @@ function AboutPage() {
       <PageHeading
         eyebrow="Project"
         title="About this project"
-        description="An end-to-end reinforcement learning system for multi-asset portfolio management."
+        description="An end-to-end multi-algorithm reinforcement learning system for multi-asset portfolio management."
       />
 
       <div className="space-y-10">
@@ -570,7 +570,7 @@ function AboutPage() {
           <p className="max-w-3xl text-[15px] leading-7 text-slate-600">
             This project explores whether reinforcement learning can learn
             useful portfolio allocation policies across multiple asset
-            classes. A PPO agent interacts with a custom Gymnasium environment
+            classes. PPO, SAC and A2C agents interact with a custom Gymnasium environment
             and learns portfolio weights from historical market features.
           </p>
 
@@ -593,7 +593,7 @@ function AboutPage() {
             <PipelineRow number="01" text="Market data" />
             <PipelineRow number="02" text="Feature engineering" />
             <PipelineRow number="03" text="Gymnasium portfolio environment" />
-            <PipelineRow number="04" text="PPO training" />
+            <PipelineRow number="04" text="PPO, SAC and A2C training" />
             <PipelineRow number="05" text="Backtesting" />
             <PipelineRow number="06" text="Risk and performance analysis" />
             <PipelineRow number="07" text="FastAPI" />

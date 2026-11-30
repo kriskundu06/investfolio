@@ -1,0 +1,241 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+/* InvestFolio editorial design system — adapted from the supplied visual framework. */
+:root {
+  color-scheme: dark;
+  --if-canvas: #181818;
+  --if-elevated: #303030;
+  --if-red: #da291c;
+  --if-red-active: #b01e0a;
+  --if-white: #ffffff;
+  --if-body: #969696;
+  --if-muted: #666666;
+  --if-hairline: #303030;
+  --if-light: #ffffff;
+  --if-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html, body, #root {
+  min-height: 100%;
+  background: var(--if-canvas);
+}
+
+body {
+  margin: 0;
+  color: var(--if-white);
+  font-family: var(--if-font);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+* { box-sizing: border-box; }
+
+.app-shell {
+  min-height: 100vh;
+  background: var(--if-canvas);
+  color: var(--if-white);
+  font-family: var(--if-font);
+}
+
+.app-shell header.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: 64px;
+  border-bottom: 1px solid var(--if-hairline);
+  background: rgba(24,24,24,.96);
+  backdrop-filter: blur(14px);
+}
+
+.app-header > div {
+  min-height: 64px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding-inline: clamp(20px, 4vw, 64px);
+}
+
+.app-header h1 {
+  color: var(--if-white);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.04em;
+}
+.app-header h1::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 10px 2px 0;
+  background: var(--if-red);
+}
+.app-header p { color: var(--if-muted) !important; }
+
+.app-shell > .flex { max-width: 1600px; margin: 0 auto; width: 100%; }
+
+.app-sidebar {
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  min-height: calc(100vh - 64px) !important;
+  border-right: 1px solid var(--if-hairline) !important;
+  background: var(--if-canvas) !important;
+}
+.app-sidebar nav button {
+  min-height: 44px;
+  border-left-width: 2px;
+  padding: 11px 14px;
+  color: #969696;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  transition: color .18s ease, background .18s ease, border-color .18s ease;
+}
+.app-sidebar nav button[class*="border-indigo"],
+.app-sidebar nav button[class*="bg-slate-800"] {
+  border-left-color: var(--if-red) !important;
+  background: #303030 !important;
+  color: #fff !important;
+}
+.app-sidebar nav button:hover {
+  background: #252525 !important;
+  color: #fff !important;
+}
+.app-sidebar > div:last-child {
+  border-color: var(--if-hairline) !important;
+  background: var(--if-canvas);
+}
+
+.app-shell main {
+  min-width: 0;
+  padding: clamp(24px, 4vw, 64px);
+  background: var(--if-canvas);
+}
+.app-shell main > div { max-width: 1280px; }
+
+.app-shell main h2 {
+  margin: 0;
+  color: #fff !important;
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 500 !important;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+}
+.app-shell main h3 {
+  color: #fff !important;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+}
+.app-shell main p { color: var(--if-body); }
+.app-shell main [class*="uppercase"][class*="tracking"] {
+  letter-spacing: .12em !important;
+  font-weight: 600;
+}
+.app-shell main h2 + p { max-width: 720px; line-height: 1.7; }
+.app-shell main [class*="mb-10"] { margin-bottom: 40px; }
+
+/* Convert the legacy light utility surfaces into the framework's charcoal editorial cards. */
+.app-shell main [class~="bg-white"],
+.app-shell main [class~="bg-slate-50"],
+.app-shell main [class~="bg-slate-100"],
+.app-shell main [class~="bg-[#111827]"],
+.app-shell main [class~="bg-[#0b1120]"] {
+  background: var(--if-elevated) !important;
+}
+.app-shell main [class~="bg-slate-900"] { background: #202020 !important; }
+.app-shell main [class~="bg-slate-800"] { background: #292929 !important; }
+.app-shell main [class~="border-slate-100"],
+.app-shell main [class~="border-slate-200"],
+.app-shell main [class~="border-slate-300"],
+.app-shell main [class~="border-slate-700"],
+.app-shell main [class~="border-slate-800"] {
+  border-color: var(--if-hairline) !important;
+}
+.app-shell main [class~="divide-slate-100"] > :not([hidden]) ~ :not([hidden]),
+.app-shell main [class~="divide-slate-700"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--if-hairline) !important;
+}
+
+/* Neutral text hierarchy. */
+.app-shell main [class~="text-slate-900"],
+.app-shell main [class~="text-slate-800"],
+.app-shell main [class~="text-slate-700"],
+.app-shell main [class~="text-slate-600"],
+.app-shell main [class~="text-slate-200"],
+.app-shell main [class~="text-slate-100"] { color: #fff !important; }
+.app-shell main [class~="text-slate-500"],
+.app-shell main [class~="text-slate-400"],
+.app-shell main [class~="text-slate-300"] { color: #969696 !important; }
+
+/* Rosso Corsa replaces the previous indigo product accent. */
+.app-shell main [class~="bg-indigo-500"],
+.app-shell main [class~="bg-indigo-400"],
+.app-shell main [class~="bg-blue-700"] { background-color: var(--if-red) !important; }
+.app-shell main [class~="text-indigo-200"],
+.app-shell main [class~="text-indigo-300"],
+.app-shell main [class~="text-indigo-400"] { color: #ff8178 !important; }
+.app-shell main [class~="border-indigo-400"],
+.app-shell main [class~="border-indigo-400/20"],
+.app-shell main [class~="border-indigo-400/30"],
+.app-shell main [class~="border-indigo-400/40"] { border-color: rgba(218,41,28,.55) !important; }
+.app-shell main [class~="bg-indigo-500/5"],
+.app-shell main [class~="bg-indigo-500/10"],
+.app-shell main [class~="bg-indigo-500/20"],
+.app-shell main [class~="bg-indigo-400/10"] { background-color: rgba(218,41,28,.10) !important; }
+.app-shell main [class~="hover:bg-indigo-400"]:hover { background-color: var(--if-red-active) !important; }
+.app-shell main [class~="hover:bg-indigo-500/20"]:hover { background-color: rgba(218,41,28,.18) !important; }
+.app-shell main [class~="hover:bg-slate-50"]:hover,
+.app-shell main [class~="hover:bg-slate-700"]:hover { background: #3b3b3b !important; }
+.app-shell main [class~="hover:text-slate-800"]:hover { color: #fff !important; }
+
+/* Cards: sharp edges, hairline borders, no heavy shadow system. */
+.app-shell main [class*="rounded-2xl"],
+.app-shell main [class*="rounded-xl"],
+.app-shell main [class*="rounded-lg"] { border-radius: 0 !important; }
+.app-shell main [class*="shadow-"] { box-shadow: none !important; }
+.app-shell main button {
+  border-radius: 0 !important;
+  font-family: var(--if-font);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  min-height: 42px;
+}
+.app-shell main button[class*="bg-indigo-500"] {
+  background: var(--if-red) !important;
+  color: #fff !important;
+}
+.app-shell main input,
+.app-shell main select,
+.app-shell main textarea {
+  border: 1px solid #4a4a4a !important;
+  border-radius: 0 !important;
+  background: #181818 !important;
+  color: #fff !important;
+}
+.app-shell main input:focus,
+.app-shell main select:focus,
+.app-shell main textarea:focus {
+  outline: 1px solid var(--if-red);
+  border-color: var(--if-red) !important;
+}
+
+/* Editorial dashboard metrics and chart plates. */
+.app-shell main section { scroll-margin-top: 84px; }
+.app-shell main section > [class*="border-y"],
+.app-shell main section > [class*="border"] {
+  border-color: var(--if-hairline) !important;
+}
+.app-shell main table { color: #fff; }
+.app-shell main thead { background: #242424 !important; }
+.app-shell main tr { border-color: var(--if-hairline) !important; }
+.app-shell main footer { border-top: 1px solid var(--if-hairline); color: var(--if-muted) !important; }
+
+@media (max-width: 767px) {
+  .app-shell header.app-header { position: relative; }
+  .app-shell main { padding: 24px 18px 40px; }
+  .app-shell main h2 { font-size: 36px; }
+  .app-header > div { padding-inline: 18px; }
+}

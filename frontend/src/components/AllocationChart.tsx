@@ -30,11 +30,11 @@ function AllocationChart({
   ];
 
   const colors = [
-    "#0b69ec70",
-    "#e80d85",
-    "#94a3b8",
-    "#6ca87a",
-    "#01060f",
+    "#da291c",
+    "#d5d5d5",
+    "#969696",
+    "#666666",
+    "#b01e0a",
   ];
 
   return (
@@ -46,7 +46,7 @@ function AllocationChart({
         </h3>
 
         <p className="mt-1 text-xs text-slate-500">
-          Current portfolio weights produced by the PPO policy.
+          Current model allocation across the five-asset universe.
         </p>
       </div>
 
@@ -65,7 +65,7 @@ function AllocationChart({
                 innerRadius={65}
                 outerRadius={95}
                 paddingAngle={1}
-                stroke="#ffffff"
+                stroke="#181818"
                 strokeWidth={2}
               >
                 {data.map((_, index) => (

@@ -55,6 +55,9 @@ def _run_model_backtest(model_key: str):
                 policy_observation = observation
 
             action, _ = model.predict(policy_observation, deterministic=True)
+            action = np.asarray(action)
+            if action.ndim > 1:
+                action = action[0]
             observation, _, terminated, truncated, info = env.step(action)
 
             if TEST_START <= next_date <= TEST_END:

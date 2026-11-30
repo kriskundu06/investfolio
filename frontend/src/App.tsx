@@ -3,13 +3,11 @@ import { useCallback, useEffect, useState } from "react";
 import {
   getPortfolioRecommendation,
   getPerformance,
-  getMetrics,
   backtestCustomPortfolio,
   type ModelKey,
   type Portfolio,
   type PortfolioRecommendation,
   type Performance,
-  type Metrics,
   type CustomBacktestResponse,
 } from "./services/api";
 
@@ -27,7 +25,6 @@ function App() {
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [recommendation, setRecommendation] = useState<PortfolioRecommendation | null>(null);
   const [performance, setPerformance] = useState<Performance | null>(null);
-  const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [selectedBacktest, setSelectedBacktest] = useState<CustomBacktestResponse | null>(null);
 
   const [selectedPortfolioType, setSelectedPortfolioType] = useState<ModelKey | "custom">("a2c");
@@ -65,17 +62,15 @@ function App() {
       setLoading(true);
       setError(false);
 
-      const [portfolioData, performanceData, metricsData] =
+      const [portfolioData, performanceData] =
         await Promise.all([
           getPortfolioRecommendation(selectedModel),
           getPerformance(selectedModel),
-          getMetrics(selectedModel),
         ]);
 
       setRecommendation(portfolioData);
       setPortfolio(portfolioData.weights);
       setPerformance(performanceData);
-      setMetrics(metricsData);
     } catch (err) {
       console.error("API error:", err);
       setError(true);
@@ -244,7 +239,6 @@ function App() {
             <Dashboard
               portfolio={portfolio}
               performance={performance}
-              metrics={metrics}
               selectedBacktest={selectedBacktest}
               selectedPortfolioType={selectedPortfolioType}
               selectedModel={selectedModel}
@@ -309,7 +303,6 @@ function NavButton({
 function Dashboard({
   portfolio,
   performance,
-  metrics,
   selectedBacktest,
   selectedPortfolioType,
   selectedModel,
@@ -317,14 +310,13 @@ function Dashboard({
 }: {
   portfolio: Portfolio | null;
   performance: Performance | null;
-  metrics: Metrics | null;
   selectedBacktest: CustomBacktestResponse | null;
   selectedPortfolioType: ModelKey | "custom";
   selectedModel: ModelKey;
   recommendationAsOf: string | null;
 }) {
   const activePortfolio = selectedBacktest?.initial_weights ?? portfolio;
-  const activeMetrics = selectedBacktest?.metrics ?? performance?.metrics ?? metrics;
+  const activeMetrics = selectedBacktest?.metrics ?? performance?.metrics ?? null;
   const activeDates = selectedBacktest?.dates ?? performance?.dates;
   const activeValues =
     selectedBacktest?.portfolio_values ?? performance?.portfolio_value;

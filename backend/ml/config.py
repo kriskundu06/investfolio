@@ -65,3 +65,26 @@ TRAINING = {
     "ent_coef": 0.01,
     "transaction_cost": 0.001,
 }
+
+
+# SAC research baseline. Kept separate from every PPO checkpoint and from
+# the production inference path.
+SAC_CONFIG = {
+    "name": "Market SAC v1 (normalized observations)",
+    "model_path": MODEL_DIR / "sac_market_v1",
+    "vecnormalize_path": MODEL_DIR / "sac_market_v1_vecnormalize.pkl",
+    "seed": 42,
+    "total_timesteps": 100_000,
+    "learning_rate": 0.0003,
+    "buffer_size": 100_000,
+    "learning_starts": 1_000,
+    "batch_size": 64,
+    "tau": 0.005,
+    "gamma": 0.99,
+    "train_freq": 1,
+    "gradient_steps": 1,
+    "ent_coef": "auto_0.1",
+    "action_bound": 1.0,
+    "normalize_observations": True,
+    "normalize_rewards": False,
+}

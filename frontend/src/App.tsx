@@ -21,6 +21,7 @@ type Page = "dashboard" | "investment" | "performance" | "comparison" | "about";
 
 function App() {
   const [page, setPage] = useState<Page>("dashboard");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [recommendation, setRecommendation] = useState<PortfolioRecommendation | null>(null);
@@ -146,26 +147,36 @@ function App() {
             </p>
           </div>
 
-          <div className="hidden text-right sm:block">
-            <p className="text-xs font-medium text-slate-700">
-              {selectedModel.toUpperCase()} Market Strategy
-            </p>
-
-            <p className="text-xs text-slate-500">
-              Test period · 2023–2025
-            </p>
-          </div>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 flex-col items-center justify-center gap-1.5 border border-slate-300 text-slate-700 transition hover:bg-slate-50 md:hidden"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span className={"block h-0.5 w-5 bg-current transition-transform " + (mobileMenuOpen ? "translate-y-2 rotate-45" : "")} />
+            <span className={"block h-0.5 w-5 bg-current transition-opacity " + (mobileMenuOpen ? "opacity-0" : "opacity-100")} />
+            <span className={"block h-0.5 w-5 bg-current transition-transform " + (mobileMenuOpen ? "-translate-y-2 -rotate-45" : "")} />
+          </button>
 
         </div>
       </header>
 
-      <nav className="mobile-nav md:hidden" aria-label="Primary navigation">
-        {([["dashboard", "Dashboard"], ["investment", "Planner"], ["performance", "Performance"], ["comparison", "Research"], ["about", "About"]] as const).map(([key, label]) => (
-          <button key={key} type="button" onClick={() => setPage(key)} className={page === key ? "mobile-nav-link active" : "mobile-nav-link"}>
-            {label}
-          </button>
-        ))}
-      </nav>
+      {mobileMenuOpen && (
+        <nav id="mobile-navigation" className="border-b border-slate-200 bg-white px-4 py-3 shadow-lg md:hidden" aria-label="Mobile navigation">
+          {([["investment", "Investment Planner"], ["dashboard", "Dashboard"], ["performance", "Performance"], ["comparison", "Research & Experiments"], ["about", "About"]] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => { setPage(key); setMobileMenuOpen(false); }}
+              className={"mb-1 block w-full border-l-2 px-4 py-3 text-left text-sm font-medium transition last:mb-0 " + (page === key ? "border-red-500 bg-slate-800 text-white" : "border-transparent text-slate-600 hover:bg-slate-100")}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      )}
 
       <div className="flex">
 

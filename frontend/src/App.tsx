@@ -83,7 +83,7 @@ function App() {
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [selectedModel]);
 
   if (loading) {
     return (
@@ -236,12 +236,15 @@ function App() {
               metrics={metrics}
               selectedBacktest={selectedBacktest}
               selectedPortfolioType={selectedPortfolioType}
+              selectedModel={selectedModel}
             />
           )}
 
           {page === "investment" && portfolio && (
             <InvestmentPlanner
               portfolio={portfolio}
+              selectedModel={selectedModel}
+              onModelChange={setSelectedModel}
               onSavePortfolio={handleSavePortfolio}
             />
           )}
@@ -297,12 +300,14 @@ function Dashboard({
   metrics,
   selectedBacktest,
   selectedPortfolioType,
+  selectedModel,
 }: {
   portfolio: Portfolio | null;
   performance: Performance | null;
   metrics: Metrics | null;
   selectedBacktest: CustomBacktestResponse | null;
   selectedPortfolioType: ModelKey | "custom";
+  selectedModel: ModelKey;
 }) {
   const activePortfolio = selectedBacktest?.initial_weights ?? portfolio;
   const activeMetrics = selectedBacktest?.metrics ?? metrics;

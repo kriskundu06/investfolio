@@ -914,38 +914,4 @@ function AssetBlock({
   );
 }
 
-function ResultRow({
-  model,
-  cagr,
-  sharpe,
-  drawdown,
-}: {
-  model: string;
-  cagr: string;
-  sharpe: string;
-  drawdown: string;
-}) {
-  return (
-    <div className="grid grid-cols-4 border-b border-slate-100 px-5 py-4 text-sm last:border-b-0">
-
-      <span className="font-medium text-slate-800">
-        {model}
-      </span>
-
-      <span className="text-right tabular-nums text-slate-700">
-        {cagr}
-      </span>
-
-      <span className="text-right tabular-nums text-slate-700">
-        {sharpe}
-      </span>
-
-      <span className="text-right tabular-nums text-slate-700">
-        {drawdown}
-      </span>
-
-    </div>
-  );
-}
-
 export default App;

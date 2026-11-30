@@ -31,9 +31,9 @@ export interface Performance {
 }
 
 export interface Metrics {
-  total_return?: number;
+  total_return: number;
   cagr: number;
-  volatility?: number;
+  volatility: number;
   sharpe: number;
   sortino: number;
   max_drawdown: number;

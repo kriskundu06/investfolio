@@ -28,7 +28,7 @@ PPO_EXPERIMENTS = {
     "v3": {
         "name": "Market PPO v3 (turnover-aware)",
         "model_path": MODEL_DIR / "ppo_market_v3_turnover",
-        "action_bound": 2.0,
+        "action_bound": 1.0,
         "turnover_penalty": 0.002,
         "downside_penalty": 0.0,
         "downside_target_annual": 0.15,
@@ -36,7 +36,7 @@ PPO_EXPERIMENTS = {
     "v4": {
         "name": "Market PPO v4 (downside-risk-aware)",
         "model_path": MODEL_DIR / "ppo_market_v4_downside",
-        "action_bound": 2.0,
+        "action_bound": 1.0,
         "turnover_penalty": 0.0,
         "downside_penalty": 0.01,
         "downside_target_annual": 0.15,
@@ -44,7 +44,7 @@ PPO_EXPERIMENTS = {
     "v5": {
         "name": "Market PPO v5 (combined)",
         "model_path": MODEL_DIR / "ppo_market_v5_combined",
-        "action_bound": 2.0,
+        "action_bound": 1.0,
         "turnover_penalty": 0.002,
         "downside_penalty": 0.01,
         "downside_target_annual": 0.15,

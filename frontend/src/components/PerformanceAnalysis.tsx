@@ -52,20 +52,20 @@ function PerformanceAnalysis({
             <LineChart data={data}>
 
               <CartesianGrid
-                stroke="#e5e7eb"
+                stroke="#383838"
                 strokeDasharray="2 4"
               />
 
               <XAxis
                 dataKey="date"
-                stroke="#94a3b8"
+                stroke="#777777"
                 tick={{ fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
               />
 
               <YAxis
-                stroke="#94a3b8"
+                stroke="#777777"
                 tick={{ fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
@@ -73,9 +73,10 @@ function PerformanceAnalysis({
 
               <Tooltip
                 contentStyle={{
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "2px",
-                  backgroundColor: "#ffffff",
+                  border: "1px solid #4a4a4a",
+                  borderRadius: "0px",
+                  backgroundColor: "#242424",
+                  color: "#ffffff",
                   fontSize: "12px",
                 }}
               />
@@ -83,7 +84,7 @@ function PerformanceAnalysis({
               <Line
                 type="monotone"
                 dataKey="value"
-                stroke="#334155"
+                stroke="#da291c"
                 strokeWidth={2}
                 dot={false}
               />
@@ -113,20 +114,20 @@ function PerformanceAnalysis({
             <BarChart data={data}>
 
               <CartesianGrid
-                stroke="#e5e7eb"
+                stroke="#383838"
                 strokeDasharray="2 4"
               />
 
               <XAxis
                 dataKey="date"
-                stroke="#94a3b8"
+                stroke="#777777"
                 tick={{ fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
               />
 
               <YAxis
-                stroke="#94a3b8"
+                stroke="#777777"
                 tick={{ fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
@@ -135,16 +136,17 @@ function PerformanceAnalysis({
               <Tooltip
                 formatter={(value) => `${Number(value ?? 0).toFixed(2)}%`}
                 contentStyle={{
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "2px",
-                  backgroundColor: "#ffffff",
+                  border: "1px solid #4a4a4a",
+                  borderRadius: "0px",
+                  backgroundColor: "#242424",
+                  color: "#ffffff",
                   fontSize: "12px",
                 }}
               />
 
               <Bar
                 dataKey="return"
-                fill="#64748b"
+                fill="#969696"
               />
 
             </BarChart>
@@ -172,20 +174,20 @@ function PerformanceAnalysis({
             <LineChart data={data}>
 
               <CartesianGrid
-                stroke="#e5e7eb"
+                stroke="#383838"
                 strokeDasharray="2 4"
               />
 
               <XAxis
                 dataKey="date"
-                stroke="#94a3b8"
+                stroke="#777777"
                 tick={{ fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
               />
 
               <YAxis
-                stroke="#94a3b8"
+                stroke="#777777"
                 tick={{ fontSize: 11 }}
                 tickLine={false}
                 axisLine={false}
@@ -194,9 +196,10 @@ function PerformanceAnalysis({
               <Tooltip
                 formatter={(value) => `${Number(value ?? 0).toFixed(2)}%`}
                 contentStyle={{
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "2px",
-                  backgroundColor: "#ffffff",
+                  border: "1px solid #4a4a4a",
+                  borderRadius: "0px",
+                  backgroundColor: "#242424",
+                  color: "#ffffff",
                   fontSize: "12px",
                 }}
               />
@@ -204,7 +207,7 @@ function PerformanceAnalysis({
               <Line
                 type="monotone"
                 dataKey="drawdown"
-                stroke="#b45309"
+                stroke="#da291c"
                 strokeWidth={1.8}
                 dot={false}
               />

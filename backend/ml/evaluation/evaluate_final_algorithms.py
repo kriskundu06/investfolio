@@ -60,6 +60,11 @@ def evaluate_normalized_agent(algorithm, config, test_dates):
                 "GOLD_Weight": float(info["weights"][2]),
                 "OIL_Weight": float(info["weights"][3]),
                 "NIFTY_Weight": float(info["weights"][4]),
+                "SP500_Target_Weight": float(info["target_weights"][0]),
+                "NASDAQ_Target_Weight": float(info["target_weights"][1]),
+                "GOLD_Target_Weight": float(info["target_weights"][2]),
+                "OIL_Target_Weight": float(info["target_weights"][3]),
+                "NIFTY_Target_Weight": float(info["target_weights"][4]),
             })
             if dones[0] and step != len(test_dates) - 1:
                 raise RuntimeError(f"{config['name']} ended before the test window completed.")

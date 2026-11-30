@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   getPortfolio,
@@ -58,7 +58,7 @@ function App() {
     }
   };
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError(false);
@@ -79,11 +79,11 @@ function App() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedModel]);
 
   useEffect(() => {
     loadData();
-  }, [selectedModel]);
+  }, [loadData]);
 
   if (loading) {
     return (

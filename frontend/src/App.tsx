@@ -367,22 +367,26 @@ function Dashboard({
       )}
 
       {activeMetrics && (
-        <section className="mb-10 grid grid-cols-2 border-y border-slate-200 bg-white lg:grid-cols-4">
+        <section className="mb-10 grid grid-cols-2 border-y border-slate-200 bg-white md:grid-cols-3 xl:grid-cols-6">
           <MetricBlock
-            label={isBacktestActive ? "Total return" : "CAGR"}
-            value={`${(
-              (isBacktestActive
-                ? selectedBacktest.metrics.total_return
-                : activeMetrics.cagr) * 100
-            ).toFixed(2)}%`}
+            label="Total return"
+            value={`${((isBacktestActive ? selectedBacktest.metrics.total_return : activeMetrics.total_return ?? 0) * 100).toFixed(2)}%`}
           />
           <MetricBlock
             label="CAGR"
             value={`${(activeMetrics.cagr * 100).toFixed(2)}%`}
           />
           <MetricBlock
+            label="Annual volatility"
+            value={`${((activeMetrics.volatility ?? 0) * 100).toFixed(2)}%`}
+          />
+          <MetricBlock
             label="Sharpe ratio"
             value={activeMetrics.sharpe.toFixed(2)}
+          />
+          <MetricBlock
+            label="Sortino ratio"
+            value={activeMetrics.sortino.toFixed(2)}
           />
           <MetricBlock
             label="Maximum drawdown"
@@ -390,7 +394,6 @@ function Dashboard({
           />
         </section>
       )}
-
       {isBacktestActive && (
         <section className="mb-10 grid grid-cols-2 gap-px border border-slate-800 bg-slate-800 sm:grid-cols-4">
           <div className="bg-[#111827] p-4">

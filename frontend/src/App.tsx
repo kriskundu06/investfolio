@@ -21,7 +21,7 @@ import InvestmentPlanner from "./components/InvestmentPlanner";
 type Page = "dashboard" | "investment" | "performance" | "comparison" | "about";
 
 function App() {
-  const [page, setPage] = useState<Page>("investment");
+  const [page, setPage] = useState<Page>("dashboard");
 
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
   const [performance, setPerformance] = useState<Performance | null>(null);
@@ -132,10 +132,10 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100">
+    <div className="app-shell min-h-screen bg-[#0b1120] text-slate-100">
 
       {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="app-header border-b border-slate-200 bg-white">
         <div className="flex min-h-[68px] items-center justify-between px-6 lg:px-8">
 
           <div>
@@ -164,7 +164,7 @@ function App() {
       <div className="flex">
 
         {/* Sidebar */}
-        <aside className="hidden min-h-[calc(100vh-68px)] w-56 shrink-0 border-r border-slate-200 bg-white md:block">
+        <aside className="app-sidebar hidden min-h-[calc(100vh-68px)] w-56 shrink-0 border-r border-slate-200 bg-white md:block">
 
           <div className="p-5">
 

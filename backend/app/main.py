@@ -8,7 +8,7 @@ from backend.app.routes.custom_backtest import router as custom_backtest_router
 
 app = FastAPI(
     title="AI Portfolio Manager",
-    description="PPO-based multi-asset portfolio management API",
+    description="Multi-algorithm RL portfolio management API (A2C, PPO, SAC).",
     version="1.0.0"
 )
 
@@ -30,7 +30,8 @@ app.add_middleware(
 def health():
     return {
         "status": "ok",
-        "model": "PPO Market Baseline"
+        "default_model": "A2C",
+        "available_models": ["A2C", "PPO", "SAC v1", "SAC v2"]
     }
 
 

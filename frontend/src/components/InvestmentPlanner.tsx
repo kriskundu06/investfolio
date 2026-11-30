@@ -7,7 +7,7 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
-import type { Portfolio } from "../services/api";
+import type { ModelKey, Portfolio } from "../services/api";
 
 type AssetKey = keyof Portfolio;
 
@@ -128,18 +128,22 @@ function AllocationDonut({
 
 type InvestmentPlannerProps = {
   portfolio: Portfolio;
+  selectedModel: ModelKey;
+  onModelChange: (model: ModelKey) => void;
   onSavePortfolio: (
     weights: Portfolio,
     initialCapital: number,
-    mode: "ppo" | "custom",
+    mode: ModelKey | "custom",
   ) => Promise<void>;
 };
 
 export default function InvestmentPlanner({
   portfolio,
+  selectedModel,
+  onModelChange,
   onSavePortfolio,
 }: InvestmentPlannerProps) {
-  const ppoWeights = useMemo(
+  const recommendedWeights = useMemo(
     () => toPercentWeights(portfolio),
     [portfolio],
   );
@@ -197,7 +201,7 @@ export default function InvestmentPlanner({
   };
 
   const resetCustomWeights = () => {
-    setCustomWeights(ppoWeights);
+    setCustomWeights(recommendedWeights);
   };
 
   const normalizeCustomWeights = () => {
@@ -257,7 +261,7 @@ export default function InvestmentPlanner({
       await onSavePortfolio(
         weights,
         capital,
-        activeMode === "recommended" ? "ppo" : "custom",
+        activeMode === "recommended" ? selectedModel : "custom",
       );
     } catch (error) {
       setSaveError(
@@ -367,11 +371,11 @@ export default function InvestmentPlanner({
           </h3>
 
           <p className="mt-1 text-xs text-slate-400">
-            Experimental sentiment models are not used for recommendations.
+            A2C is selected by default. Choose another saved model to compare allocations.
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-700 bg-[#111827] p-1">
+        <div className="flex flex-wrap items-center gap-2">\n          <select\n            value={selectedModel}\n            onChange={(event) => onModelChange(event.target.value as ModelKey)}\n            disabled={activeMode === "custom"}\n            aria-label="Recommendation model"\n            className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-100 disabled:opacity-50"\n          >\n            <option value="a2c">A2C v1 · Default</option>\n            <option value="ppo">PPO baseline</option>\n            <option value="sac">SAC v1</option>\n            <option value="sac_v2">SAC v2 · 200k</option>\n          </select>\n          <div className="inline-flex rounded-lg border border-slate-700 bg-[#111827] p-1">
           <button
             type="button"
             onClick={() => setActiveMode("recommended")}
@@ -419,7 +423,7 @@ export default function InvestmentPlanner({
               onClick={resetCustomWeights}
               className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-indigo-400 hover:bg-slate-800 hover:text-white"
             >
-              Reset to PPO
+              Reset to recommendation
             </button>
           </div>
 
@@ -427,7 +431,7 @@ export default function InvestmentPlanner({
 
             {ASSETS.map((asset) => {
               const customWeight = customWeights[asset.key];
-              const ppoWeight = ppoWeights[asset.key];
+              const ppoWeight = recommendedWeights[asset.key];
               const difference = customWeight - ppoWeight;
 
               return (
@@ -449,7 +453,7 @@ export default function InvestmentPlanner({
                         </label>
 
                         <p className="mt-1 text-xs text-slate-400">
-                          PPO: {ppoWeight.toFixed(2)}%
+                          Model: {ppoWeight.toFixed(2)}%
                           <span className="mx-2 text-slate-600">|</span>
                           Custom: {customWeight.toFixed(2)}%
                         </p>
@@ -464,7 +468,7 @@ export default function InvestmentPlanner({
                           }`}
                         >
                           {difference > 0.001 ? "+" : ""}
-                          {difference.toFixed(2)} percentage points vs PPO
+                          {difference.toFixed(2)} percentage points vs selected model
                         </p>
                       </div>
 
@@ -590,7 +594,7 @@ export default function InvestmentPlanner({
             weights={selectedWeights}
             title={
               activeMode === "recommended"
-                ? "Market-only PPO recommendation"
+                ? `${selectedModel.toUpperCase()} recommendation`
                 : "Your custom allocation"
             }
           />
@@ -611,7 +615,7 @@ export default function InvestmentPlanner({
 
               <span className="rounded-full border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-medium text-slate-300">
                 {activeMode === "recommended"
-                  ? "PPO weights"
+                  ? `${selectedModel.toUpperCase()} weights`
                   : "Custom weights"}
               </span>
             </div>

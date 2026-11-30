@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Cell,
   Pie,
@@ -150,9 +150,13 @@ export default function InvestmentPlanner({
 
   const [capitalInput, setCapitalInput] = useState("500000");
 
-  const [customWeights, setCustomWeights] = useState<
-    Record<AssetKey, number>
-  >(() => toPercentWeights(portfolio));
+  const [customWeights, setCustomWeights] = useState<Record<AssetKey, number>>(
+    () => toPercentWeights(portfolio),
+  );
+
+  useEffect(() => {
+    setCustomWeights(toPercentWeights(portfolio));
+  }, [portfolio]);
 
   const [activeMode, setActiveMode] = useState<
     "recommended" | "custom"

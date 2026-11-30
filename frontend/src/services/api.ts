@@ -46,6 +46,8 @@ export interface ModelResult {
   sortino: number;
   max_drawdown: number;
   calmar: number;
+  average_turnover: number;
+  category: "rl_candidate" | "research" | "benchmark";
 }
 
 export interface CustomBacktestRequest {
@@ -129,8 +131,9 @@ export function getMetrics(): Promise<Metrics> {
   return getJSON<Metrics>("/metrics");
 }
 
-export function getComparison(): Promise<ModelResult[]> {
-  return getJSON<ModelResult[]>("/comparison");
+export async function getComparison(): Promise<ModelResult[]> {
+  const response = await getJSON<{ models: ModelResult[] }>("/comparison");
+  return response.models;
 }
 
 export async function backtestCustomPortfolio(

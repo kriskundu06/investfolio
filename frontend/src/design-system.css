@@ -239,3 +239,72 @@ body {
   .app-shell main h2 { font-size: 36px; }
   .app-header > div { padding-inline: 18px; }
 }
+
+
+/* Mobile navigation and cinematic editorial page introductions. */
+.mobile-nav {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--if-hairline);
+  background: #202020;
+  padding: 0 12px;
+  scrollbar-width: none;
+}
+.mobile-nav::-webkit-scrollbar { display: none; }
+.mobile-nav-link {
+  flex: 0 0 auto;
+  min-height: 48px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  padding: 0 14px;
+  color: #969696;
+  font-family: var(--if-font);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.mobile-nav-link.active {
+  border-bottom-color: var(--if-red);
+  color: #fff;
+}
+
+.page-heading {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--if-hairline);
+  background:
+    linear-gradient(115deg, rgba(218,41,28,.10), transparent 42%),
+    linear-gradient(180deg, #242424 0%, #181818 100%);
+  padding: clamp(28px, 4vw, 56px);
+}
+.page-heading::after {
+  content: "INVESTFOLIO";
+  position: absolute;
+  right: clamp(18px, 4vw, 56px);
+  bottom: 14px;
+  color: rgba(255,255,255,.035);
+  font-size: clamp(34px, 7vw, 96px);
+  font-weight: 700;
+  letter-spacing: -.08em;
+  line-height: 1;
+  pointer-events: none;
+}
+.page-heading > * { position: relative; z-index: 1; }
+.page-heading > p:first-child { color: #ff8178 !important; }
+.page-heading h2 { max-width: 850px; }
+.page-heading p:last-child { color: #a3a3a3 !important; }
+
+.app-shell main section > .border-y,
+.app-shell main section > .border,
+.app-shell main .page-heading + section > .border-y {
+  background: #242424 !important;
+}
+
+@media (max-width: 767px) {
+  .page-heading { padding: 28px 20px; margin-inline: -2px; }
+  .page-heading::after { font-size: 40px; right: 12px; bottom: 8px; }
+  .mobile-nav-link { padding-inline: 11px; }
+}

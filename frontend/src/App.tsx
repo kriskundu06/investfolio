@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
-  getPortfolio,
+  getPortfolioRecommendation,
   getPerformance,
   getMetrics,
   backtestCustomPortfolio,
   type ModelKey,
   type Portfolio,
+  type PortfolioRecommendation,
   type Performance,
   type Metrics,
   type CustomBacktestResponse,
@@ -24,6 +25,7 @@ function App() {
   const [page, setPage] = useState<Page>("dashboard");
 
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [recommendation, setRecommendation] = useState<PortfolioRecommendation | null>(null);
   const [performance, setPerformance] = useState<Performance | null>(null);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [selectedBacktest, setSelectedBacktest] = useState<CustomBacktestResponse | null>(null);
@@ -65,12 +67,13 @@ function App() {
 
       const [portfolioData, performanceData, metricsData] =
         await Promise.all([
-          getPortfolio(selectedModel),
+          getPortfolioRecommendation(selectedModel),
           getPerformance(selectedModel),
           getMetrics(selectedModel),
         ]);
 
-      setPortfolio(portfolioData);
+      setRecommendation(portfolioData);
+      setPortfolio(portfolioData.weights);
       setPerformance(performanceData);
       setMetrics(metricsData);
     } catch (err) {
@@ -245,6 +248,7 @@ function App() {
               selectedBacktest={selectedBacktest}
               selectedPortfolioType={selectedPortfolioType}
               selectedModel={selectedModel}
+              recommendationAsOf={recommendation?.as_of ?? null}
             />
           )}
 
@@ -309,6 +313,7 @@ function Dashboard({
   selectedBacktest,
   selectedPortfolioType,
   selectedModel,
+  recommendationAsOf,
 }: {
   portfolio: Portfolio | null;
   performance: Performance | null;
@@ -316,6 +321,7 @@ function Dashboard({
   selectedBacktest: CustomBacktestResponse | null;
   selectedPortfolioType: ModelKey | "custom";
   selectedModel: ModelKey;
+  recommendationAsOf: string | null;
 }) {
   const activePortfolio = selectedBacktest?.initial_weights ?? portfolio;
   const activeMetrics = selectedBacktest?.metrics ?? performance?.metrics ?? metrics;
@@ -339,7 +345,7 @@ function Dashboard({
         description={
           isBacktestActive
             ? `Historical backtest from ${selectedBacktest.period.start} to ${selectedBacktest.period.end}. This dashboard reflects the portfolio you saved in the Investment Planner.`
-            : `Latest allocation from ${selectedModel.toUpperCase()} using the most recent completed market features. Historical performance below is evaluated with the same selected policy over ${performance?.period.start ?? "2023-01"} to ${performance?.period.end ?? "2025-12"}.`
+            : `Latest ${selectedModel.toUpperCase()} allocation from market features dated ${recommendationAsOf ?? "the latest available observation"}. Historical performance below is evaluated with the same selected policy over ${performance?.period.start ?? "2023-01"} to ${performance?.period.end ?? "2025-12"}.`
         }
       />
 

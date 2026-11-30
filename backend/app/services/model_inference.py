@@ -12,7 +12,6 @@ from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 
 from backend.ml.config import (
     A2C_CONFIG,
-    PPO_MODEL_PATH,
     PPO_EXPERIMENTS,
     SAC_CONFIG,
     SAC_V2_CONFIG,

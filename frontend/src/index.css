@@ -36,9 +36,9 @@ body {
 .border-slate-300 { border-color: #334155 !important; }
 .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #263449 !important; }
 
-.hover\\:bg-slate-50:hover { background-color: #1e293b !important; }
-.hover\\:bg-slate-700:hover { background-color: #334155 !important; }
-.hover\\:text-slate-800:hover { color: #f1f5f9 !important; }
+.hover\:bg-slate-50:hover { background-color: #1e293b !important; }
+.hover\:bg-slate-700:hover { background-color: #334155 !important; }
+.hover\:text-slate-800:hover { color: #f1f5f9 !important; }
 
 input, button, select, textarea {
   color-scheme: dark;

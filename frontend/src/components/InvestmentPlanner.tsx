@@ -291,8 +291,7 @@ export default function InvestmentPlanner({
       ]),
     ];
 
-    const csv = rows.map((row) => row.join(",")).join("
-");
+    const csv = rows.map((row) => row.join(",")).join("\n");
 
     const blob = new Blob([csv], {
       type: "text/csv;charset=utf-8;",

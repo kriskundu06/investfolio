@@ -31,7 +31,7 @@ function PerformanceChart({
         </h3>
 
         <p className="mt-1 text-xs text-slate-500">
-          Cumulative value of the PPO portfolio during the 2023–2025 test period.
+          Historical portfolio value for the displayed evaluation series.
         </p>
       </div>
 
@@ -47,13 +47,13 @@ function PerformanceChart({
             }}
           >
             <CartesianGrid
-              stroke="#e5e7eb"
+              stroke="#383838"
               strokeDasharray="2 4"
             />
 
             <XAxis
               dataKey="date"
-              stroke="#94a3b8"
+              stroke="#777777"
               tick={{ fontSize: 11 }}
               tickLine={false}
               axisLine={false}
@@ -68,9 +68,10 @@ function PerformanceChart({
 
             <Tooltip
               contentStyle={{
-                border: "1px solid #e2e8f0",
-                borderRadius: "2px",
-                backgroundColor: "#ffffff",
+                border: "1px solid #4a4a4a",
+                borderRadius: "0px",
+                backgroundColor: "#242424",
+                color: "#ffffff",
                 fontSize: "12px",
               }}
             />
@@ -78,7 +79,7 @@ function PerformanceChart({
             <Line
               type="monotone"
               dataKey="value"
-              stroke="#334155"
+              stroke="#da291c"
               strokeWidth={2}
               dot={false}
             />

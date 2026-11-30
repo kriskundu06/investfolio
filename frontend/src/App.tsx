@@ -165,16 +165,27 @@ function App() {
 
       {mobileMenuOpen && (
         <nav id="mobile-navigation" className="border-b border-slate-200 bg-white px-4 py-3 shadow-lg md:hidden" aria-label="Mobile navigation">
-          {([["investment", "Investment Planner"], ["dashboard", "Dashboard"], ["performance", "Performance"], ["comparison", "Research & Experiments"], ["about", "About"]] as const).map(([key, label]) => (
+          <p className="px-4 pb-2 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Overview</p>
+          {([["investment", "Investment Planner", "planner"], ["dashboard", "Dashboard", "dashboard"], ["performance", "Performance", "performance"], ["comparison", "Research & Experiments", "research"]] as const).map(([key, label, icon]) => (
             <button
               key={key}
               type="button"
               onClick={() => { setPage(key); setMobileMenuOpen(false); }}
-              className={"mb-1 block w-full border-l-2 px-4 py-3 text-left text-sm font-medium transition last:mb-0 " + (page === key ? "border-red-500 bg-slate-800 text-white" : "border-transparent text-slate-600 hover:bg-slate-100")}
+              className={"mb-1 flex min-h-12 w-full items-center gap-3 border-l-2 px-4 py-3 text-left text-sm font-semibold tracking-wide transition last:mb-0 " + (page === key ? "border-red-500 bg-[#303030] text-white" : "border-transparent bg-[#242424] text-slate-300 hover:bg-[#383838] hover:text-white")}
             >
-              {label}
+              <NavIcon name={icon} />
+              <span>{label}</span>
             </button>
           ))}
+          <p className="px-4 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Project</p>
+          <button
+            type="button"
+            onClick={() => { setPage("about"); setMobileMenuOpen(false); }}
+            className={"flex min-h-12 w-full items-center gap-3 border-l-2 px-4 py-3 text-left text-sm font-semibold tracking-wide transition " + (page === "about" ? "border-red-500 bg-[#303030] text-white" : "border-transparent bg-[#242424] text-slate-300 hover:bg-[#383838] hover:text-white")}
+          >
+            <NavIcon name="about" />
+            <span>About</span>
+          </button>
         </nav>
       )}
 
@@ -192,24 +203,28 @@ function App() {
             <nav className="space-y-0.5">
 
               <NavButton
+                icon="planner"
                 label="Investment Planner"
                 active={page === "investment"}
                 onClick={() => setPage("investment")}
               />
 
               <NavButton
+                icon="dashboard"
                 label="Dashboard"
                 active={page === "dashboard"}
                 onClick={() => setPage("dashboard")}
               />
 
               <NavButton
+                icon="performance"
                 label="Performance"
                 active={page === "performance"}
                 onClick={() => setPage("performance")}
               />
 
               <NavButton
+                icon="research"
                 label="Research & Experiments"
                 active={page === "comparison"}
                 onClick={() => setPage("comparison")}
@@ -223,6 +238,7 @@ function App() {
 
             <nav>
               <NavButton
+                icon="about"
                 label="About"
                 active={page === "about"}
                 onClick={() => setPage("about")}
@@ -286,11 +302,25 @@ function App() {
 
 /* ---------------- Navigation ---------------- */
 
+function NavIcon({ name }: { name: "planner" | "dashboard" | "performance" | "research" | "about" }) {
+  const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  const paths = {
+    planner: <><rect x="4" y="3" width="16" height="18" rx="1" /><path d="M8 7h8M8 11h3M8 15h8M8 18h5" /></>,
+    dashboard: <><rect x="3" y="3" width="8" height="8" /><rect x="13" y="3" width="8" height="5" /><rect x="13" y="10" width="8" height="11" /><rect x="3" y="13" width="8" height="8" /></>,
+    performance: <><path d="M3 20h18" /><path d="m5 16 5-5 4 3 6-8" /><path d="M16 6h4v4" /></>,
+    research: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5M8 10h5M10.5 7.5v5" /></>,
+    about: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
+  };
+  return <svg {...common}>{paths[name]}</svg>;
+}
+
 function NavButton({
+  icon,
   label,
   active,
   onClick,
 }: {
+  icon: "planner" | "dashboard" | "performance" | "research" | "about";
   label: string;
   active: boolean;
   onClick: () => void;
@@ -298,13 +328,14 @@ function NavButton({
   return (
     <button
       onClick={onClick}
-      className={`w-full border-l-2 px-3 py-2 text-left text-sm transition ${
+      className={"flex min-h-12 w-full items-center gap-3 border-l-2 px-4 py-3 text-left text-xs font-semibold tracking-wide transition " + (
         active
-          ? "border-indigo-400 bg-slate-800 font-medium text-white"
-          : "border-transparent text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-      }`}
+          ? "border-red-500 bg-[#303030] text-white"
+          : "border-transparent text-slate-400 hover:bg-[#242424] hover:text-white"
+      )}
     >
-      {label}
+      <NavIcon name={icon} />
+      <span>{label}</span>
     </button>
   );
 }

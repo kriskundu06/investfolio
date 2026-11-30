@@ -1,12 +1,10 @@
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from fastapi import APIRouter, HTTPException, Query
 
 from backend.app.services.model_inference import MODEL_CONFIGS, _load_policy
 from backend.ml.config import TRAINING
-from backend.ml.environment.market_portfolio_env import ASSETS, MarketPortfolioEnv
+from backend.ml.environment.market_portfolio_env import MarketPortfolioEnv
 
 router = APIRouter()
 

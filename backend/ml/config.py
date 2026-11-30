@@ -88,3 +88,33 @@ SAC_CONFIG = {
     "normalize_observations": True,
     "normalize_rewards": False,
 }
+
+
+# One controlled SAC v2 experiment: same setup as v1, twice the training
+# budget. No reward, action-space, architecture, or optimizer changes.
+SAC_V2_CONFIG = {
+    **SAC_CONFIG,
+    "name": "Market SAC v2 (200k timesteps)",
+    "model_path": MODEL_DIR / "sac_market_v2",
+    "vecnormalize_path": MODEL_DIR / "sac_market_v2_vecnormalize.pkl",
+    "total_timesteps": 200_000,
+}
+
+# A2C is the final planned algorithm baseline. No tuning variants are planned.
+A2C_CONFIG = {
+    "name": "Market A2C v1 (normalized observations)",
+    "model_path": MODEL_DIR / "a2c_market_v1",
+    "vecnormalize_path": MODEL_DIR / "a2c_market_v1_vecnormalize.pkl",
+    "seed": 42,
+    "total_timesteps": 100_000,
+    "learning_rate": 0.0007,
+    "n_steps": 128,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "ent_coef": 0.01,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "action_bound": 1.0,
+    "normalize_observations": True,
+    "normalize_rewards": False,
+}

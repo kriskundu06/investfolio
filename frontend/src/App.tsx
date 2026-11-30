@@ -149,7 +149,7 @@ function App() {
 
           <button
             type="button"
-            className="inline-flex h-10 w-10 flex-col items-center justify-center gap-1.5 border border-slate-300 text-slate-700 transition hover:bg-slate-50 md:hidden"
+            className="inline-flex h-10 w-10 flex-col items-center justify-center gap-1.5 border border-[#4a4a4a] text-white transition hover:bg-[#303030] md:hidden"
             aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation"
@@ -164,7 +164,7 @@ function App() {
       </header>
 
       {mobileMenuOpen && (
-        <nav id="mobile-navigation" className="border-b border-slate-200 bg-white px-4 py-3 shadow-lg md:hidden" aria-label="Mobile navigation">
+        <nav id="mobile-navigation" className="border-b border-[#303030] bg-[#181818] px-4 py-3 shadow-lg md:hidden" aria-label="Mobile navigation">
           <p className="px-4 pb-2 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Overview</p>
           {([["investment", "Investment Planner", "planner"], ["dashboard", "Dashboard", "dashboard"], ["performance", "Performance", "performance"], ["comparison", "Research & Experiments", "research"]] as const).map(([key, label, icon]) => (
             <button

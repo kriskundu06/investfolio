@@ -10,6 +10,16 @@ export interface Portfolio {
   NIFTY: number;
 }
 
+export type ModelKey = "a2c" | "ppo" | "sac" | "sac_v2";
+
+export interface PortfolioRecommendation {
+  model: ModelKey;
+  model_name: string;
+  as_of: string;
+  assumed_starting_weights: Portfolio;
+  weights: Portfolio;
+}
+
 export interface Performance {
   dates: string[];
   portfolio_value: number[];
@@ -99,8 +109,16 @@ async function getJSON<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function getPortfolio(): Promise<Portfolio> {
-  return getJSON<Portfolio>("/portfolio");
+export function getPortfolio(model: ModelKey = "a2c"): Promise<Portfolio> {
+  return getJSON<Portfolio>(`/portfolio?model=${model}`);
+}
+
+export function getPortfolioRecommendation(
+  model: ModelKey = "a2c",
+): Promise<PortfolioRecommendation> {
+  return getJSON<PortfolioRecommendation>(
+    `/portfolio/recommendation?model=${model}`,
+  );
 }
 
 export function getPerformance(): Promise<Performance> {

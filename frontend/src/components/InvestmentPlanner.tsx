@@ -176,7 +176,7 @@ export default function InvestmentPlanner({
     ) && Math.abs(customTotal - 100) < 0.011;
 
   const selectedWeights =
-    activeMode === "recommended" ? ppoWeights : customWeights;
+    activeMode === "recommended" ? recommendedWeights : customWeights;
 
   const updateCustomWeight = (
     key: AssetKey,
@@ -287,7 +287,8 @@ export default function InvestmentPlanner({
       ]),
     ];
 
-    const csv = rows.map((row) => row.join(",")).join("\n");
+    const csv = rows.map((row) => row.join(",")).join("
+");
 
     const blob = new Blob([csv], {
       type: "text/csv;charset=utf-8;",
@@ -317,7 +318,7 @@ export default function InvestmentPlanner({
         </h2>
 
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
-          Explore the market-only PPO recommendation or create a
+          Explore recommendations from A2C, PPO and SAC models, or create a
           separate custom portfolio. Custom changes never modify
           the model recommendation.
         </p>
@@ -375,7 +376,20 @@ export default function InvestmentPlanner({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">\n          <select\n            value={selectedModel}\n            onChange={(event) => onModelChange(event.target.value as ModelKey)}\n            disabled={activeMode === "custom"}\n            aria-label="Recommendation model"\n            className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-100 disabled:opacity-50"\n          >\n            <option value="a2c">A2C v1 · Default</option>\n            <option value="ppo">PPO baseline</option>\n            <option value="sac">SAC v1</option>\n            <option value="sac_v2">SAC v2 · 200k</option>\n          </select>\n          <div className="inline-flex rounded-lg border border-slate-700 bg-[#111827] p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={selectedModel}
+            onChange={(event) => onModelChange(event.target.value as ModelKey)}
+            disabled={activeMode === "custom"}
+            aria-label="Recommendation model"
+            className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-100 disabled:opacity-50"
+          >
+            <option value="a2c">A2C v1 · Default</option>
+            <option value="ppo">PPO baseline</option>
+            <option value="sac">SAC v1</option>
+            <option value="sac_v2">SAC v2 · 200k</option>
+          </select>
+          <div className="inline-flex rounded-lg border border-slate-700 bg-[#111827] p-1">
           <button
             type="button"
             onClick={() => setActiveMode("recommended")}
@@ -385,7 +399,7 @@ export default function InvestmentPlanner({
                 : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
             }`}
           >
-            PPO recommended
+            Model recommended
           </button>
 
           <button

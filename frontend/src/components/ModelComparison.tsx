@@ -118,6 +118,10 @@ function ModelComparison() {
                       Calmar
                     </th>
 
+                    <th className="px-4 py-4 text-right font-semibold">
+                      Avg. Turnover
+                    </th>
+
                   </tr>
 
                 </thead>
@@ -127,7 +131,8 @@ function ModelComparison() {
 
                   {models.map((model, index) => {
 
-                    const isDefaultCandidate = model.category === "rl_candidate";\n                    const statusLabel = model.category === "rl_candidate" ? "Default RL" : model.category === "benchmark" ? "Benchmark" : "Research";
+                    const isDefaultCandidate = model.category === "rl_candidate";
+                    const statusLabel = isDefaultCandidate ? "Default RL" : model.category === "benchmark" ? "Benchmark" : "Research";
 
                     return (
                       <tr
@@ -137,7 +142,7 @@ function ModelComparison() {
                           transition-colors duration-150
                           hover:bg-slate-700/30
                           ${
-                            isProduction
+                            isDefaultCandidate
                               ? "bg-indigo-500/10"
                               : index % 2 === 0
                                 ? "bg-slate-900/30"
@@ -210,6 +215,10 @@ function ModelComparison() {
                         {/* Calmar */}
                         <td className="px-6 py-5 text-right tabular-nums text-slate-200">
                           {model.calmar.toFixed(2)}
+                        </td>
+
+                        <td className="px-4 py-5 text-right tabular-nums text-slate-200">
+                          {(model.average_turnover * 100).toFixed(2)}%
                         </td>
 
                       </tr>

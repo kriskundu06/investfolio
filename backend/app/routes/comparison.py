@@ -1,115 +1,96 @@
 from fastapi import APIRouter
-import pandas as pd
-import numpy as np
 
 router = APIRouter(
     prefix="/comparison",
-    tags=["Model Comparison"]
+    tags=["Model Comparison"],
 )
 
-
-MODELS = [
+# Frozen results from the completed 2023–2025 comparison.
+# This endpoint reports the recorded experiment results; it does not run models.
+MODEL_RESULTS = [
     {
-        "name": "Market PPO",
-        "path": "data/processed/ppo_test.csv"
+        "name": "A2C v1 (default RL candidate)",
+        "total_return": 0.8462,
+        "cagr": 0.2268,
+        "volatility": 0.0880,
+        "sharpe": 2.3848,
+        "sortino": 6.1477,
+        "max_drawdown": -0.0551,
+        "calmar": 4.1176,
+        "average_turnover": 0.3171,
+        "category": "rl_candidate",
     },
     {
-        "name": "Sentiment PPO v1",
-        "path": "data/processed/ppo_sentiment_test.csv"
+        "name": "PPO v1",
+        "total_return": 0.4932,
+        "cagr": 0.1430,
+        "volatility": 0.1212,
+        "sharpe": 1.1696,
+        "sortino": 1.7581,
+        "max_drawdown": -0.1153,
+        "calmar": 1.2403,
+        "average_turnover": 0.4508,
+        "category": "research",
     },
     {
-        "name": "Sentiment PPO v2",
-        "path": "data/processed/ppo_sentiment_v2_test.csv"
-    }
+        "name": "SAC v1",
+        "total_return": 0.5531,
+        "cagr": 0.1581,
+        "volatility": 0.1128,
+        "sharpe": 1.3646,
+        "sortino": 2.2814,
+        "max_drawdown": -0.0766,
+        "calmar": 2.0648,
+        "average_turnover": 0.4855,
+        "category": "research",
+    },
+    {
+        "name": "SAC v2 (200k)",
+        "total_return": 0.5113,
+        "cagr": 0.1476,
+        "volatility": 0.1153,
+        "sharpe": 1.2570,
+        "sortino": 2.0316,
+        "max_drawdown": -0.0832,
+        "calmar": 1.7744,
+        "average_turnover": 0.4743,
+        "category": "research",
+    },
+    {
+        "name": "Equal Weight",
+        "total_return": 0.6760,
+        "cagr": 0.1879,
+        "volatility": 0.0797,
+        "sharpe": 2.2137,
+        "sortino": 5.9236,
+        "max_drawdown": -0.0500,
+        "calmar": 3.7546,
+        "average_turnover": 0.0286,
+        "category": "benchmark",
+    },
+    {
+        "name": "Buy and Hold",
+        "total_return": 0.7527,
+        "cagr": 0.2057,
+        "volatility": 0.0801,
+        "sharpe": 2.3913,
+        "sortino": 6.9604,
+        "max_drawdown": -0.0449,
+        "calmar": 4.5763,
+        "average_turnover": 0.0,
+        "category": "benchmark",
+    },
 ]
-
-
-def calculate_metrics(path):
-
-    df = pd.read_csv(
-        path,
-        parse_dates=["Date"]
-    )
-
-    returns = df["Portfolio_Return"].dropna()
-
-    # Total Return
-    total_return = (
-        df["Cumulative_Value"].iloc[-1] - 1
-    )
-
-    # CAGR
-    start_value = df["Cumulative_Value"].iloc[0]
-    end_value = df["Cumulative_Value"].iloc[-1]
-
-    years = (
-        df["Date"].iloc[-1] - df["Date"].iloc[0]
-    ).days / 365.25
-
-    cagr = (
-        end_value / start_value
-    ) ** (1 / years) - 1
-
-    # Volatility
-    volatility = returns.std() * np.sqrt(12)
-
-    # Sharpe
-    sharpe = (
-        returns.mean() / returns.std()
-    ) * np.sqrt(12)
-
-    # Sortino
-    downside_returns = returns[returns < 0]
-
-    downside_deviation = downside_returns.std()
-
-    sortino = (
-        returns.mean() / downside_deviation
-    ) * np.sqrt(12)
-
-    # Maximum Drawdown
-    drawdown = (
-        df["Cumulative_Value"]
-        / df["Cumulative_Value"].cummax()
-        - 1
-    )
-
-    max_drawdown = drawdown.min()
-
-    # Calmar
-    calmar = cagr / abs(max_drawdown)
-
-    # Average Turnover
-    average_turnover = df["Turnover"].mean()
-
-    return {
-        "total_return": float(total_return),
-        "cagr": float(cagr),
-        "volatility": float(volatility),
-        "sharpe": float(sharpe),
-        "sortino": float(sortino),
-        "max_drawdown": float(max_drawdown),
-        "calmar": float(calmar),
-        "average_turnover": float(average_turnover)
-    }
 
 
 @router.get("")
 def get_model_comparison():
-
-    results = []
-
-    for model in MODELS:
-
-        metrics = calculate_metrics(
-            model["path"]
-        )
-
-        results.append({
-            "name": model["name"],
-            **metrics
-        })
-
     return {
-        "models": results
-    }   
+        "period": {"start": "2023-01", "end": "2025-12", "months": 36},
+        "caveat": (
+            "The 2023–2025 window was repeatedly used during model selection "
+            "and is not an untouched final holdout. Results are historical and "
+            "do not establish future performance."
+        ),
+        "models": MODEL_RESULTS,
+    }

@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
-  getPortfolio,
+  getPortfolioRecommendation,
   getPerformance,
-  getMetrics,
   backtestCustomPortfolio,
+  type ModelKey,
   type Portfolio,
+  type PortfolioRecommendation,
   type Performance,
-  type Metrics,
   type CustomBacktestResponse,
 } from "./services/api";
 
@@ -20,14 +20,16 @@ import InvestmentPlanner from "./components/InvestmentPlanner";
 type Page = "dashboard" | "investment" | "performance" | "comparison" | "about";
 
 function App() {
-  const [page, setPage] = useState<Page>("investment");
+  const [page, setPage] = useState<Page>("dashboard");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null);
+  const [recommendation, setRecommendation] = useState<PortfolioRecommendation | null>(null);
   const [performance, setPerformance] = useState<Performance | null>(null);
-  const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [selectedBacktest, setSelectedBacktest] = useState<CustomBacktestResponse | null>(null);
 
-  const [selectedPortfolioType, setSelectedPortfolioType] = useState<"ppo" | "custom">("ppo");
+  const [selectedPortfolioType, setSelectedPortfolioType] = useState<ModelKey | "custom">("a2c");
+  const [selectedModel, setSelectedModel] = useState<ModelKey>("a2c");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -35,7 +37,7 @@ function App() {
   const handleSavePortfolio = async (
     weights: Portfolio,
     initialCapital: number,
-    mode: "ppo" | "custom",
+    mode: ModelKey | "custom",
   ) => {
     try {
       const result = await backtestCustomPortfolio({
@@ -56,32 +58,31 @@ function App() {
     }
   };
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       setLoading(true);
       setError(false);
 
-      const [portfolioData, performanceData, metricsData] =
+      const [portfolioData, performanceData] =
         await Promise.all([
-          getPortfolio(),
-          getPerformance(),
-          getMetrics(),
+          getPortfolioRecommendation(selectedModel),
+          getPerformance(selectedModel),
         ]);
 
-      setPortfolio(portfolioData);
+      setRecommendation(portfolioData);
+      setPortfolio(portfolioData.weights);
       setPerformance(performanceData);
-      setMetrics(metricsData);
     } catch (err) {
       console.error("API error:", err);
       setError(true);
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedModel]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   if (loading) {
     return (
@@ -130,10 +131,10 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100">
+    <div className="app-shell min-h-screen bg-[#0b1120] text-slate-100">
 
       {/* Header */}
-      <header className="border-b border-slate-200 bg-white">
+      <header className="app-header border-b border-slate-200 bg-white">
         <div className="flex min-h-[68px] items-center justify-between px-6 lg:px-8">
 
           <div>
@@ -146,23 +147,52 @@ function App() {
             </p>
           </div>
 
-          <div className="hidden text-right sm:block">
-            <p className="text-xs font-medium text-slate-700">
-              PPO Market Strategy
-            </p>
-
-            <p className="text-xs text-slate-500">
-              Test period · 2023–2025
-            </p>
-          </div>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 flex-col items-center justify-center gap-1.5 border border-[#4a4a4a] text-white transition hover:bg-[#303030] md:hidden"
+            aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span className={"block h-0.5 w-5 bg-current transition-transform " + (mobileMenuOpen ? "translate-y-2 rotate-45" : "")} />
+            <span className={"block h-0.5 w-5 bg-current transition-opacity " + (mobileMenuOpen ? "opacity-0" : "opacity-100")} />
+            <span className={"block h-0.5 w-5 bg-current transition-transform " + (mobileMenuOpen ? "-translate-y-2 -rotate-45" : "")} />
+          </button>
 
         </div>
       </header>
 
+      {mobileMenuOpen && (
+        <nav id="mobile-navigation" className="border-b border-[#303030] bg-[#181818] px-4 py-3 shadow-lg md:hidden" aria-label="Mobile navigation">
+          <p className="px-4 pb-2 pt-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Overview</p>
+          {([["investment", "Investment Planner", "planner"], ["dashboard", "Dashboard", "dashboard"], ["performance", "Performance", "performance"], ["comparison", "Research & Experiments", "research"]] as const).map(([key, label, icon]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => { setPage(key); setMobileMenuOpen(false); }}
+              className={"mb-1 flex min-h-12 w-full items-center gap-3 border-l-2 px-4 py-3 text-left text-sm font-semibold tracking-wide transition last:mb-0 " + (page === key ? "border-red-500 bg-[#303030] text-white" : "border-transparent bg-[#242424] text-slate-300 hover:bg-[#383838] hover:text-white")}
+            >
+              <NavIcon name={icon} />
+              <span>{label}</span>
+            </button>
+          ))}
+          <p className="px-4 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Project</p>
+          <button
+            type="button"
+            onClick={() => { setPage("about"); setMobileMenuOpen(false); }}
+            className={"flex min-h-12 w-full items-center gap-3 border-l-2 px-4 py-3 text-left text-sm font-semibold tracking-wide transition " + (page === "about" ? "border-red-500 bg-[#303030] text-white" : "border-transparent bg-[#242424] text-slate-300 hover:bg-[#383838] hover:text-white")}
+          >
+            <NavIcon name="about" />
+            <span>About</span>
+          </button>
+        </nav>
+      )}
+
       <div className="flex">
 
         {/* Sidebar */}
-        <aside className="hidden min-h-[calc(100vh-68px)] w-56 shrink-0 border-r border-slate-200 bg-white md:block">
+        <aside className="app-sidebar hidden min-h-[calc(100vh-68px)] w-56 shrink-0 border-r border-slate-200 bg-white md:block">
 
           <div className="p-5">
 
@@ -173,24 +203,28 @@ function App() {
             <nav className="space-y-0.5">
 
               <NavButton
+                icon="planner"
                 label="Investment Planner"
                 active={page === "investment"}
                 onClick={() => setPage("investment")}
               />
 
               <NavButton
+                icon="dashboard"
                 label="Dashboard"
                 active={page === "dashboard"}
                 onClick={() => setPage("dashboard")}
               />
 
               <NavButton
+                icon="performance"
                 label="Performance"
                 active={page === "performance"}
                 onClick={() => setPage("performance")}
               />
 
               <NavButton
+                icon="research"
                 label="Research & Experiments"
                 active={page === "comparison"}
                 onClick={() => setPage("comparison")}
@@ -204,6 +238,7 @@ function App() {
 
             <nav>
               <NavButton
+                icon="about"
                 label="About"
                 active={page === "about"}
                 onClick={() => setPage("about")}
@@ -231,15 +266,18 @@ function App() {
             <Dashboard
               portfolio={portfolio}
               performance={performance}
-              metrics={metrics}
               selectedBacktest={selectedBacktest}
               selectedPortfolioType={selectedPortfolioType}
+              selectedModel={selectedModel}
+              recommendationAsOf={recommendation?.as_of ?? null}
             />
           )}
 
           {page === "investment" && portfolio && (
             <InvestmentPlanner
               portfolio={portfolio}
+              selectedModel={selectedModel}
+              onModelChange={setSelectedModel}
               onSavePortfolio={handleSavePortfolio}
             />
           )}
@@ -264,11 +302,25 @@ function App() {
 
 /* ---------------- Navigation ---------------- */
 
+function NavIcon({ name }: { name: "planner" | "dashboard" | "performance" | "research" | "about" }) {
+  const common = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  const paths = {
+    planner: <><rect x="4" y="3" width="16" height="18" rx="1" /><path d="M8 7h8M8 11h3M8 15h8M8 18h5" /></>,
+    dashboard: <><rect x="3" y="3" width="8" height="8" /><rect x="13" y="3" width="8" height="5" /><rect x="13" y="10" width="8" height="11" /><rect x="3" y="13" width="8" height="8" /></>,
+    performance: <><path d="M3 20h18" /><path d="m5 16 5-5 4 3 6-8" /><path d="M16 6h4v4" /></>,
+    research: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5M8 10h5M10.5 7.5v5" /></>,
+    about: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></>,
+  };
+  return <svg {...common}>{paths[name]}</svg>;
+}
+
 function NavButton({
+  icon,
   label,
   active,
   onClick,
 }: {
+  icon: "planner" | "dashboard" | "performance" | "research" | "about";
   label: string;
   active: boolean;
   onClick: () => void;
@@ -276,13 +328,14 @@ function NavButton({
   return (
     <button
       onClick={onClick}
-      className={`w-full border-l-2 px-3 py-2 text-left text-sm transition ${
+      className={"flex min-h-12 w-full items-center gap-3 border-l-2 px-4 py-3 text-left text-xs font-semibold tracking-wide transition " + (
         active
-          ? "border-indigo-400 bg-slate-800 font-medium text-white"
-          : "border-transparent text-slate-400 hover:bg-slate-800 hover:text-slate-100"
-      }`}
+          ? "border-red-500 bg-[#303030] text-white"
+          : "border-transparent text-slate-400 hover:bg-[#242424] hover:text-white"
+      )}
     >
-      {label}
+      <NavIcon name={icon} />
+      <span>{label}</span>
     </button>
   );
 }
@@ -292,18 +345,20 @@ function NavButton({
 function Dashboard({
   portfolio,
   performance,
-  metrics,
   selectedBacktest,
   selectedPortfolioType,
+  selectedModel,
+  recommendationAsOf,
 }: {
   portfolio: Portfolio | null;
   performance: Performance | null;
-  metrics: Metrics | null;
   selectedBacktest: CustomBacktestResponse | null;
-  selectedPortfolioType: "ppo" | "custom";
+  selectedPortfolioType: ModelKey | "custom";
+  selectedModel: ModelKey;
+  recommendationAsOf: string | null;
 }) {
   const activePortfolio = selectedBacktest?.initial_weights ?? portfolio;
-  const activeMetrics = selectedBacktest?.metrics ?? metrics;
+  const activeMetrics = selectedBacktest?.metrics ?? performance?.metrics ?? null;
   const activeDates = selectedBacktest?.dates ?? performance?.dates;
   const activeValues =
     selectedBacktest?.portfolio_values ?? performance?.portfolio_value;
@@ -318,13 +373,13 @@ function Dashboard({
           isBacktestActive
             ? selectedPortfolioType === "custom"
               ? "Your custom portfolio"
-              : "PPO recommended portfolio"
+              : `${selectedPortfolioType.toUpperCase()} recommended portfolio`
             : "Portfolio overview"
         }
         description={
           isBacktestActive
             ? `Historical backtest from ${selectedBacktest.period.start} to ${selectedBacktest.period.end}. This dashboard reflects the portfolio you saved in the Investment Planner.`
-            : "Current allocation and out-of-sample performance of the PPO strategy."
+            : `Latest ${selectedModel.toUpperCase()} allocation from market features dated ${recommendationAsOf ?? "the latest available observation"}. Historical performance below is evaluated with the same selected policy over ${performance?.period.start ?? "2023-01"} to ${performance?.period.end ?? "2025-12"}.`
         }
       />
 
@@ -334,7 +389,7 @@ function Dashboard({
             <p className="text-sm font-medium text-slate-100">
               {selectedPortfolioType === "custom"
                 ? "Custom allocation backtest"
-                : "PPO allocation backtest"}
+                : `${selectedPortfolioType.toUpperCase()}-seeded buy-and-hold backtest`}
             </p>
             <p className="mt-1 text-xs text-slate-400">
               Initial capital: ₹
@@ -352,22 +407,26 @@ function Dashboard({
       )}
 
       {activeMetrics && (
-        <section className="mb-10 grid grid-cols-2 border-y border-slate-200 bg-white lg:grid-cols-4">
+        <section className="mb-10 grid grid-cols-2 border-y border-slate-200 bg-white md:grid-cols-3 xl:grid-cols-6">
           <MetricBlock
-            label={isBacktestActive ? "Total return" : "CAGR"}
-            value={`${(
-              (isBacktestActive
-                ? selectedBacktest.metrics.total_return
-                : activeMetrics.cagr) * 100
-            ).toFixed(2)}%`}
+            label="Total return"
+            value={`${((isBacktestActive ? selectedBacktest.metrics.total_return : activeMetrics.total_return ?? 0) * 100).toFixed(2)}%`}
           />
           <MetricBlock
             label="CAGR"
             value={`${(activeMetrics.cagr * 100).toFixed(2)}%`}
           />
           <MetricBlock
+            label="Annual volatility"
+            value={`${((activeMetrics.volatility ?? 0) * 100).toFixed(2)}%`}
+          />
+          <MetricBlock
             label="Sharpe ratio"
             value={activeMetrics.sharpe.toFixed(2)}
+          />
+          <MetricBlock
+            label="Sortino ratio"
+            value={activeMetrics.sortino.toFixed(2)}
           />
           <MetricBlock
             label="Maximum drawdown"
@@ -375,7 +434,6 @@ function Dashboard({
           />
         </section>
       )}
-
       {isBacktestActive && (
         <section className="mb-10 grid grid-cols-2 gap-px border border-slate-800 bg-slate-800 sm:grid-cols-4">
           <div className="bg-[#111827] p-4">
@@ -421,7 +479,7 @@ function Dashboard({
             description={
               isBacktestActive
                 ? "Initial weights used for this historical backtest."
-                : "Portfolio weights generated by PPO."
+                : `Portfolio weights generated by ${selectedModel.toUpperCase()}.`
             }
           />
           <div className="border-y border-slate-200 bg-white">
@@ -518,7 +576,7 @@ function PerformancePage({
       <PageHeading
         eyebrow="Analysis"
         title="Performance"
-        description="Detailed evaluation of the PPO portfolio on unseen 2023–2025 test data."
+        description={`Historical ${performance.model.toUpperCase()} policy evaluation · ${performance.period.start} to ${performance.period.end} · ${performance.period.months} months.`}
       />
 
       <PerformanceAnalysis
@@ -541,7 +599,7 @@ function ComparisonPage() {
       <PageHeading
         eyebrow="Research"
         title="Research & experiments"
-        description="Historical comparison of the production market-only PPO against experimental sentiment-enhanced PPO variants. Experimental models are displayed for research and are not used for portfolio recommendations."
+        description="Compare A2C, PPO and SAC experiments against passive benchmarks, with their evaluation limitations clearly identified."
       />
 
       <ModelComparison />
@@ -559,7 +617,7 @@ function AboutPage() {
       <PageHeading
         eyebrow="Project"
         title="About this project"
-        description="An end-to-end reinforcement learning system for multi-asset portfolio management."
+        description="An end-to-end multi-algorithm reinforcement learning system for multi-asset portfolio management."
       />
 
       <div className="space-y-10">
@@ -570,15 +628,13 @@ function AboutPage() {
           <p className="max-w-3xl text-[15px] leading-7 text-slate-600">
             This project explores whether reinforcement learning can learn
             useful portfolio allocation policies across multiple asset
-            classes. A PPO agent interacts with a custom Gymnasium environment
-            and learns portfolio weights from historical market features.
+            classes. PPO, SAC and A2C agents interact with a custom Gymnasium environment
+            and learn portfolio weights from historical market features.
           </p>
 
           <p className="mt-4 max-w-3xl text-[15px] leading-7 text-slate-600">
-            The final strategy is evaluated on data that was not used during
-            training. Additional sentiment-based experiments were conducted
-            using financial news features, but the market-feature PPO
-            ultimately produced the strongest out-of-sample results.
+            The evaluated strategies were trained on historical data and compared on the 2023–2025 evaluation window, which was subsequently used for model selection. Additional sentiment-based experiments were conducted
+            using financial news features. A2C produced the strongest reported RL result in the 2023–2025 evaluation window.
           </p>
         </section>
 
@@ -593,7 +649,7 @@ function AboutPage() {
             <PipelineRow number="01" text="Market data" />
             <PipelineRow number="02" text="Feature engineering" />
             <PipelineRow number="03" text="Gymnasium portfolio environment" />
-            <PipelineRow number="04" text="PPO training" />
+            <PipelineRow number="04" text="PPO, SAC and A2C training" />
             <PipelineRow number="05" text="Backtesting" />
             <PipelineRow number="06" text="Risk and performance analysis" />
             <PipelineRow number="07" text="FastAPI" />
@@ -613,7 +669,7 @@ function AboutPage() {
             />
 
             <ExperimentBlock
-              title="Validation"
+              title="Unused gap"
               value="2021–2022"
             />
 
@@ -623,8 +679,8 @@ function AboutPage() {
             />
 
             <ExperimentBlock
-              title="2026"
-              value="Untouched"
+              title="Data after 2025"
+              value="Not included"
             />
 
           </div>
@@ -644,47 +700,6 @@ function AboutPage() {
           </div>
         </section>
 
-        <section>
-          <SectionTitle title="Experimental sentiment models" description="These historical experiments are retained for transparency and research. The market-only PPO remains the sole recommendation engine." />
-
-          <p className="max-w-3xl text-[15px] leading-7 text-slate-600">
-            Financial news sentiment was incorporated into two experimental
-            PPO variants using FinBERT-derived features. Both variants
-            underperformed the market-feature PPO during the final test
-            period.
-          </p>
-
-          <div className="mt-5 border-y border-slate-200 bg-white">
-            <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50 px-5 py-3 text-xs font-medium text-slate-500">
-              <span>Model</span>
-              <span className="text-right">CAGR</span>
-              <span className="text-right">Sharpe</span>
-              <span className="text-right">Max drawdown</span>
-            </div>
-
-            <ResultRow
-              model="Market PPO"
-              cagr="19.94%"
-              sharpe="1.87"
-              drawdown="−7.91%"
-            />
-
-            <ResultRow
-              model="Sentiment PPO v1"
-              cagr="14.80%"
-              sharpe="1.25"
-              drawdown="−12.53%"
-            />
-
-            <ResultRow
-              model="Sentiment PPO v2"
-              cagr="10.77%"
-              sharpe="0.74"
-              drawdown="−13.42%"
-            />
-
-          </div>
-        </section>
 
         <section>
           <SectionTitle title="Technology" />
@@ -742,7 +757,7 @@ function PageHeading({
   description: string;
 }) {
   return (
-    <div className="mb-10">
+    <div className="page-heading mb-10">
 
       <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">
         {eyebrow}

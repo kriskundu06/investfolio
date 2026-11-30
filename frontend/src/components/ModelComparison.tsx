@@ -48,8 +48,7 @@ function ModelComparison() {
           </div>
 
           <p className="mt-2 text-sm text-slate-400">
-            Performance and risk statistics calculated using the same
-            out-of-sample test period.
+            Performance and risk statistics from the same 36-month evaluation window. This window was used during model selection, so treat the results as comparative research rather than an untouched final holdout.
           </p>
 
         </div>
@@ -80,7 +79,7 @@ function ModelComparison() {
           <>
             <div className="overflow-x-auto">
 
-              <table className="w-full min-w-[900px] text-left text-sm">
+              <table className="w-full min-w-[1050px] text-left text-sm">
 
                 {/* Table Heading */}
                 <thead className="bg-slate-800/80">
@@ -119,6 +118,10 @@ function ModelComparison() {
                       Calmar
                     </th>
 
+                    <th className="px-4 py-4 text-right font-semibold">
+                      Avg. Turnover
+                    </th>
+
                   </tr>
 
                 </thead>
@@ -128,7 +131,8 @@ function ModelComparison() {
 
                   {models.map((model, index) => {
 
-                    const isProduction = index === 0;
+                    const isDefaultCandidate = model.category === "rl_candidate";
+                    const statusLabel = isDefaultCandidate ? "Default RL" : model.category === "benchmark" ? "Benchmark" : "Research";
 
                     return (
                       <tr
@@ -138,7 +142,7 @@ function ModelComparison() {
                           transition-colors duration-150
                           hover:bg-slate-700/30
                           ${
-                            isProduction
+                            isDefaultCandidate
                               ? "bg-indigo-500/10"
                               : index % 2 === 0
                                 ? "bg-slate-900/30"
@@ -154,7 +158,7 @@ function ModelComparison() {
 
                             <span
                               className={`h-2.5 w-2.5 rounded-full ${
-                                isProduction
+                                isDefaultCandidate
                                   ? "bg-indigo-400"
                                   : "bg-slate-500"
                               }`}
@@ -166,12 +170,12 @@ function ModelComparison() {
 
                             <span
                               className={`rounded-full border px-2 py-1 text-[9px] font-bold uppercase tracking-wider ${
-                                isProduction
+                                isDefaultCandidate
                                   ? "border-indigo-400/30 bg-indigo-400/10 text-indigo-300"
                                   : "border-slate-600 bg-slate-800 text-slate-400"
                               }`}
                             >
-                              {isProduction ? "Production" : "Research"}
+                              {statusLabel}
                             </span>
 
                           </div>
@@ -213,6 +217,10 @@ function ModelComparison() {
                           {model.calmar.toFixed(2)}
                         </td>
 
+                        <td className="px-4 py-5 text-right tabular-nums text-slate-200">
+                          {(model.average_turnover * 100).toFixed(2)}%
+                        </td>
+
                       </tr>
                     );
                   })}
@@ -228,12 +236,12 @@ function ModelComparison() {
 
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <span className="h-2 w-2 rounded-full bg-indigo-400" />
-                Production recommendation model
+                Default RL recommendation candidate
               </div>
 
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <span className="h-2 w-2 rounded-full bg-slate-500" />
-                Research-only experiments
+                Passive benchmarks and research alternatives
               </div>
 
               <span className="text-xs text-slate-500">

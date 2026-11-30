@@ -10,17 +10,30 @@ export interface Portfolio {
   NIFTY: number;
 }
 
+export type ModelKey = "a2c" | "ppo" | "sac" | "sac_v2";
+
+export interface PortfolioRecommendation {
+  model: ModelKey;
+  model_name: string;
+  as_of: string;
+  assumed_starting_weights: Portfolio;
+  weights: Portfolio;
+}
+
 export interface Performance {
   dates: string[];
   portfolio_value: number[];
   returns: number[];
   drawdown: number[];
+  metrics: Metrics;
+  model: ModelKey;
+  period: { start: string; end: string; months: number };
 }
 
 export interface Metrics {
-  total_return?: number;
+  total_return: number;
   cagr: number;
-  volatility?: number;
+  volatility: number;
   sharpe: number;
   sortino: number;
   max_drawdown: number;
@@ -36,6 +49,8 @@ export interface ModelResult {
   sortino: number;
   max_drawdown: number;
   calmar: number;
+  average_turnover: number;
+  category: "rl_candidate" | "research" | "benchmark";
 }
 
 export interface CustomBacktestRequest {
@@ -99,20 +114,29 @@ async function getJSON<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function getPortfolio(): Promise<Portfolio> {
-  return getJSON<Portfolio>("/portfolio");
+export function getPortfolio(model: ModelKey = "a2c"): Promise<Portfolio> {
+  return getJSON<Portfolio>(`/portfolio?model=${model}`);
 }
 
-export function getPerformance(): Promise<Performance> {
-  return getJSON<Performance>("/performance");
+export function getPortfolioRecommendation(
+  model: ModelKey = "a2c",
+): Promise<PortfolioRecommendation> {
+  return getJSON<PortfolioRecommendation>(
+    `/portfolio/recommendation?model=${model}`,
+  );
 }
 
-export function getMetrics(): Promise<Metrics> {
-  return getJSON<Metrics>("/metrics");
+export function getPerformance(model: ModelKey = "a2c"): Promise<Performance> {
+  return getJSON<Performance>(`/performance?model=${model}`);
 }
 
-export function getComparison(): Promise<ModelResult[]> {
-  return getJSON<ModelResult[]>("/comparison");
+export function getMetrics(model: ModelKey = "a2c"): Promise<Metrics> {
+  return getJSON<Metrics>(`/metrics?model=${model}`);
+}
+
+export async function getComparison(): Promise<ModelResult[]> {
+  const response = await getJSON<{ models: ModelResult[] }>("/comparison");
+  return response.models;
 }
 
 export async function backtestCustomPortfolio(

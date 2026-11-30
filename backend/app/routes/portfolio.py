@@ -1,35 +1,38 @@
-from fastapi import APIRouter
-from stable_baselines3 import PPO
-from backend.ml.environment.market_portfolio_env import MarketPortfolioEnv
+from fastapi import APIRouter, HTTPException, Query
+
+from backend.app.services.model_inference import get_portfolio_recommendation
 
 router = APIRouter()
 
-MODEL_PATH = "models/ppo_market_baseline"
+SUPPORTED_MODELS = "a2c, ppo, sac, sac_v2"
+
+
+def _recommendation_or_http_error(model: str):
+    try:
+        return get_portfolio_recommendation(model)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Unable to generate {model.upper()} recommendation."
+        ) from exc
 
 
 @router.get("/portfolio")
-def get_portfolio():
+def get_portfolio(
+    model: str = Query(default="a2c", pattern="^(ppo|a2c|sac|sac_v2)$")
+):
+    """Return allocation weights; A2C is default, other models are selectable."""
+    result = _recommendation_or_http_error(model)
+    return result["weights"]
 
-    env = MarketPortfolioEnv(
-        start_date="2023-01-01",
-        end_date="2025-12-31"
-    )
 
-    model = PPO.load(MODEL_PATH)
-
-    observation, _ = env.reset()
-
-    action, _ = model.predict(
-        observation,
-        deterministic=True
-    )
-
-    weights = env._softmax(action)
-
-    return {
-        "SP500": float(weights[0]),
-        "NASDAQ": float(weights[1]),
-        "GOLD": float(weights[2]),
-        "OIL": float(weights[3]),
-        "NIFTY": float(weights[4])
-    }
+@router.get("/portfolio/recommendation", tags=["Portfolio Recommendation"])
+def portfolio_recommendation(
+    model: str = Query(default="a2c", pattern="^(ppo|a2c|sac|sac_v2)$")
+):
+    """Return model metadata and latest-observation allocation recommendation."""
+    return _recommendation_or_http_error(model)

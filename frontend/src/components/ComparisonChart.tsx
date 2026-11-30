@@ -49,13 +49,13 @@ function ComparisonChart({
           >
 
             <CartesianGrid
-              stroke="#e5e7eb"
+              stroke="#383838"
               strokeDasharray="2 4"
             />
 
             <XAxis
               dataKey="name"
-              stroke="#94a3b8"
+              stroke="#777777"
               tick={{ fontSize: 11 }}
               tickLine={false}
               axisLine={false}
@@ -71,16 +71,17 @@ function ComparisonChart({
             <Tooltip
               formatter={(value) => `${Number(value ?? 0).toFixed(2)}%`}
               contentStyle={{
-                border: "1px solid #e2e8f0",
-                borderRadius: "2px",
-                backgroundColor: "#ffffff",
+                border: "1px solid #4a4a4a",
+                borderRadius: "0px",
+                backgroundColor: "#242424",
+                color: "#ffffff",
                 fontSize: "12px",
               }}
             />
 
             <Bar
               dataKey="CAGR"
-              fill="#475569"
+              fill="#da291c"
               radius={[2, 2, 0, 0]}
               barSize={48}
             />

@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Cell,
   Pie,
@@ -7,7 +7,7 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
-import type { Portfolio } from "../services/api";
+import type { ModelKey, Portfolio } from "../services/api";
 
 type AssetKey = keyof Portfolio;
 
@@ -128,27 +128,35 @@ function AllocationDonut({
 
 type InvestmentPlannerProps = {
   portfolio: Portfolio;
+  selectedModel: ModelKey;
+  onModelChange: (model: ModelKey) => void;
   onSavePortfolio: (
     weights: Portfolio,
     initialCapital: number,
-    mode: "ppo" | "custom",
+    mode: ModelKey | "custom",
   ) => Promise<void>;
 };
 
 export default function InvestmentPlanner({
   portfolio,
+  selectedModel,
+  onModelChange,
   onSavePortfolio,
 }: InvestmentPlannerProps) {
-  const ppoWeights = useMemo(
+  const recommendedWeights = useMemo(
     () => toPercentWeights(portfolio),
     [portfolio],
   );
 
   const [capitalInput, setCapitalInput] = useState("500000");
 
-  const [customWeights, setCustomWeights] = useState<
-    Record<AssetKey, number>
-  >(() => toPercentWeights(portfolio));
+  const [customWeights, setCustomWeights] = useState<Record<AssetKey, number>>(
+    () => toPercentWeights(portfolio),
+  );
+
+  useEffect(() => {
+    setCustomWeights(toPercentWeights(portfolio));
+  }, [portfolio]);
 
   const [activeMode, setActiveMode] = useState<
     "recommended" | "custom"
@@ -172,7 +180,7 @@ export default function InvestmentPlanner({
     ) && Math.abs(customTotal - 100) < 0.011;
 
   const selectedWeights =
-    activeMode === "recommended" ? ppoWeights : customWeights;
+    activeMode === "recommended" ? recommendedWeights : customWeights;
 
   const updateCustomWeight = (
     key: AssetKey,
@@ -197,7 +205,7 @@ export default function InvestmentPlanner({
   };
 
   const resetCustomWeights = () => {
-    setCustomWeights(ppoWeights);
+    setCustomWeights(recommendedWeights);
   };
 
   const normalizeCustomWeights = () => {
@@ -257,7 +265,7 @@ export default function InvestmentPlanner({
       await onSavePortfolio(
         weights,
         capital,
-        activeMode === "recommended" ? "ppo" : "custom",
+        activeMode === "recommended" ? selectedModel : "custom",
       );
     } catch (error) {
       setSaveError(
@@ -313,7 +321,7 @@ export default function InvestmentPlanner({
         </h2>
 
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
-          Explore the market-only PPO recommendation or create a
+          Explore recommendations from A2C, PPO and SAC models, or create a
           separate custom portfolio. Custom changes never modify
           the model recommendation.
         </p>
@@ -367,11 +375,24 @@ export default function InvestmentPlanner({
           </h3>
 
           <p className="mt-1 text-xs text-slate-400">
-            Experimental sentiment models are not used for recommendations.
+            A2C is selected by default. Choose another saved model to compare allocations.
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-700 bg-[#111827] p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={selectedModel}
+            onChange={(event) => onModelChange(event.target.value as ModelKey)}
+            disabled={activeMode === "custom"}
+            aria-label="Recommendation model"
+            className="rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-100 disabled:opacity-50"
+          >
+            <option value="a2c">A2C v1 · Default</option>
+            <option value="ppo">PPO baseline</option>
+            <option value="sac">SAC v1</option>
+            <option value="sac_v2">SAC v2 · 200k</option>
+          </select>
+          <div className="inline-flex rounded-lg border border-slate-700 bg-[#111827] p-1">
           <button
             type="button"
             onClick={() => setActiveMode("recommended")}
@@ -381,7 +402,7 @@ export default function InvestmentPlanner({
                 : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
             }`}
           >
-            PPO recommended
+            Model recommended
           </button>
 
           <button
@@ -395,6 +416,7 @@ export default function InvestmentPlanner({
           >
             Custom portfolio
           </button>
+          </div>
         </div>
       </div>
 
@@ -419,7 +441,7 @@ export default function InvestmentPlanner({
               onClick={resetCustomWeights}
               className="rounded-lg border border-slate-600 px-3 py-2 text-xs font-medium text-slate-300 transition hover:border-indigo-400 hover:bg-slate-800 hover:text-white"
             >
-              Reset to PPO
+              Reset to recommendation
             </button>
           </div>
 
@@ -427,7 +449,7 @@ export default function InvestmentPlanner({
 
             {ASSETS.map((asset) => {
               const customWeight = customWeights[asset.key];
-              const ppoWeight = ppoWeights[asset.key];
+              const ppoWeight = recommendedWeights[asset.key];
               const difference = customWeight - ppoWeight;
 
               return (
@@ -449,7 +471,7 @@ export default function InvestmentPlanner({
                         </label>
 
                         <p className="mt-1 text-xs text-slate-400">
-                          PPO: {ppoWeight.toFixed(2)}%
+                          Model: {ppoWeight.toFixed(2)}%
                           <span className="mx-2 text-slate-600">|</span>
                           Custom: {customWeight.toFixed(2)}%
                         </p>
@@ -464,7 +486,7 @@ export default function InvestmentPlanner({
                           }`}
                         >
                           {difference > 0.001 ? "+" : ""}
-                          {difference.toFixed(2)} percentage points vs PPO
+                          {difference.toFixed(2)} percentage points vs selected model
                         </p>
                       </div>
 
@@ -590,7 +612,7 @@ export default function InvestmentPlanner({
             weights={selectedWeights}
             title={
               activeMode === "recommended"
-                ? "Market-only PPO recommendation"
+                ? `${selectedModel.toUpperCase()} recommendation`
                 : "Your custom allocation"
             }
           />
@@ -611,7 +633,7 @@ export default function InvestmentPlanner({
 
               <span className="rounded-full border border-slate-700 bg-slate-800 px-3 py-1 text-xs font-medium text-slate-300">
                 {activeMode === "recommended"
-                  ? "PPO weights"
+                  ? `${selectedModel.toUpperCase()} weights`
                   : "Custom weights"}
               </span>
             </div>

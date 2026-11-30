@@ -161,6 +161,14 @@ function App() {
         </div>
       </header>
 
+      <nav className="mobile-nav md:hidden" aria-label="Primary navigation">
+        {([["dashboard", "Dashboard"], ["investment", "Planner"], ["performance", "Performance"], ["comparison", "Research"], ["about", "About"]] as const).map(([key, label]) => (
+          <button key={key} type="button" onClick={() => setPage(key)} className={page === key ? "mobile-nav-link active" : "mobile-nav-link"}>
+            {label}
+          </button>
+        ))}
+      </nav>
+
       <div className="flex">
 
         {/* Sidebar */}
@@ -747,7 +755,7 @@ function PageHeading({
   description: string;
 }) {
   return (
-    <div className="mb-10">
+    <div className="page-heading mb-10">
 
       <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-400">
         {eyebrow}

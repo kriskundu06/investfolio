@@ -158,7 +158,7 @@ function ModelComparison() {
 
                             <span
                               className={`h-2.5 w-2.5 rounded-full ${
-                                isProduction
+                                isDefaultCandidate
                                   ? "bg-indigo-400"
                                   : "bg-slate-500"
                               }`}
@@ -170,7 +170,7 @@ function ModelComparison() {
 
                             <span
                               className={`rounded-full border px-2 py-1 text-[9px] font-bold uppercase tracking-wider ${
-                                isProduction
+                                isDefaultCandidate
                                   ? "border-indigo-400/30 bg-indigo-400/10 text-indigo-300"
                                   : "border-slate-600 bg-slate-800 text-slate-400"
                               }`}

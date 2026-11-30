@@ -192,6 +192,9 @@ class MarketPortfolioEnv(gym.Env):
             "downside_penalty_cost": float(downside_cost),
             "downside_deviation_annual": downside_annual,
             "turnover": turnover,
+            # Target weights are the allocation chosen for the next month's
+            # return; weights are the post-return drifted portfolio holdings.
+            "target_weights": new_weights.copy(),
             "weights": self.weights.copy(),
         }
 

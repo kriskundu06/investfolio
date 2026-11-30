@@ -48,8 +48,7 @@ function ModelComparison() {
           </div>
 
           <p className="mt-2 text-sm text-slate-400">
-            Performance and risk statistics calculated using the same
-            out-of-sample test period.
+            Performance and risk statistics from the same 36-month evaluation window. This window was used during model selection, so treat the results as comparative research rather than an untouched final holdout.
           </p>
 
         </div>
@@ -80,7 +79,7 @@ function ModelComparison() {
           <>
             <div className="overflow-x-auto">
 
-              <table className="w-full min-w-[900px] text-left text-sm">
+              <table className="w-full min-w-[1050px] text-left text-sm">
 
                 {/* Table Heading */}
                 <thead className="bg-slate-800/80">
@@ -128,7 +127,7 @@ function ModelComparison() {
 
                   {models.map((model, index) => {
 
-                    const isProduction = index === 0;
+                    const isDefaultCandidate = model.category === "rl_candidate";\n                    const statusLabel = model.category === "rl_candidate" ? "Default RL" : model.category === "benchmark" ? "Benchmark" : "Research";
 
                     return (
                       <tr
@@ -171,7 +170,7 @@ function ModelComparison() {
                                   : "border-slate-600 bg-slate-800 text-slate-400"
                               }`}
                             >
-                              {isProduction ? "Production" : "Research"}
+                              {statusLabel}
                             </span>
 
                           </div>
@@ -228,12 +227,12 @@ function ModelComparison() {
 
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <span className="h-2 w-2 rounded-full bg-indigo-400" />
-                Production recommendation model
+                Default RL recommendation candidate
               </div>
 
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <span className="h-2 w-2 rounded-full bg-slate-500" />
-                Research-only experiments
+                Passive benchmarks and research alternatives
               </div>
 
               <span className="text-xs text-slate-500">

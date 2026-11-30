@@ -13,6 +13,7 @@ from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 from backend.ml.config import (
     A2C_CONFIG,
     PPO_EXPERIMENTS,
+    PPO_MODEL_PATH,
     SAC_CONFIG,
     SAC_V2_CONFIG,
 )
@@ -23,7 +24,7 @@ MODEL_CONFIGS = {
     "ppo": {
         "name": "PPO Market Baseline",
         "algorithm": PPO,
-        "checkpoint": PPO_EXPERIMENTS["v1"]["model_path"],
+        "checkpoint": PPO_MODEL_PATH,
         "normalize_observations": False,
         "action_bound": PPO_EXPERIMENTS["v1"]["action_bound"],
     },
